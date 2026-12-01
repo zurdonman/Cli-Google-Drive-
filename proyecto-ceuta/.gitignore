@@ -7,3 +7,7 @@ stills2/raw*.png
 *.wav
 *.log
 __pycache__/
+
+v3/frames/
+v3/*.wav
+v3/*master.mp4

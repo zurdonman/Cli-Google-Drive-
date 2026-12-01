@@ -1,8 +1,31 @@
-# TREATMENT — "Ceuta: el expediente" (título de trabajo)
+# TREATMENT — "Ceuta: el expediente"
 
 **Estilo:** `white-model` — *Projection-Mapped Model* (白模投影, Lemo-Opuscar #95, categoría Data & Maps).
-**Formato:** 68 s de narración → film de ~78 s, 1920×1080, 24 fps, español (castellano), voz sintética elegida por el usuario.
+**Formato:** **v3: 9:21, 1280×720, 24 fps, 10 capítulos**, español (castellano), voz sintética elegida por el usuario.
 **Encargo:** análisis crítico y de "teoría de la conspiración" de la crisis de Ceuta de 2026, del programa de PP y Vox, y de la dimisión de Sánchez, separando **hecho probado / interpretación / especulación**.
+
+> v1 y v2 duraron 77 s: demasiado cortas, demasiado estáticas y sin encuestas, cronología ni personajes.
+> La v3 sustituye a las dos. El mapa se ha reconstruido (istmo, Almina, Hacho, ensenada, espigón) y se
+> declara **maqueta esquemática**, no plano.
+
+## 0-bis. Guion de la v3 (lo que realmente se dice)
+
+| # | Cap. | Voz (s) | Lo que cuenta la narración |
+|---|---|---|---|
+| 01 | LA GEOGRAFÍA | 29,0 | 20 km², 83.595 habitantes; única frontera terrestre de la UE en África; el Tarajal son 300 m y al otro lado manda Rabat |
+| 02 | LA SENTENCIA | 40,6 | STS 814/2026: la devolución en caliente exige «elemento de contención»; nadar no lo supera; la nota de la Guardia Civil avisó del efecto llamada; el sobre que se convirtió en marea |
+| 03 | EL DÍA | 48,5 | 70.000–80.000 en 48 h; 50k/60k/80k según la fuente; 37.500 retornos el viernes a las 15:30; 34 cuerpos y 88 muertes; tres versiones de la autoría (mafias / CNI / Policía) |
+| 04 | EL PROGRAMA | 50,3 | PP: militares, Extranjería, vallas, sensores; Vox: militarizar, sancionar, «traición»; el hueco: el art. 6 de la OTAN no cubre Ceuta |
+| 05 | LA TEORÍA | 45,4 | los cuatro pasos de la tesis que circula, contados enteros y en su versión más fuerte |
+| 06 | LOS INDICIOS | 49,7 | embajadas 16-17 sep; Barak MX 430 M€; Ofek 13; la tesis china del 6 ago; qué hay (móvil, calendario, dinero) y qué falta (la prueba) |
+| 07 | LA PRUEBA | 46,9 | H1–H6 graduadas y la síntesis: hecho y «a quién le sirvió» son dos preguntas distintas |
+| 08 | LAS URNAS | 44,6 | 79,52 %, PP 132, PSOE 116, Vox 52, Sumar 10, SALF 462.618 y cero; PP+Vox+UPN 186 |
+| 09 | LOS NÚMEROS | 44,6 | variación de escaños, 14 de 48 candidaturas, quién sube y quién se hunde |
+| 10 | EL DESPUÉS | 66,8 | dimisión del 30N, arts. 71 y 102 CE, lo que sí encaja, lo que sigue abierto y **la llamada al espectador** |
+| — | CIERRE | 20,0 | instrucciones de lectura y preguntas: ¿parte 2?, ¿en qué me equivoco?, ¿qué falta? |
+
+Cada capítulo abre con cabecera propia (número, título, lema) y lleva su etiqueta de honestidad
+arriba a la derecha: **HECHO**, **INTERPRETACIÓN** o **NO PROBADO**.
 
 ---
 
