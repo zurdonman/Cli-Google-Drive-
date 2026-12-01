@@ -32,17 +32,13 @@ jobs:
       - name: Setup Android SDK - install required packages
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls -la $ANDROID_HOME/cmdline-tools/ || true
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
-          ls $ANDROID_HOME/platforms/ || true
 
       - name: Generate Gradle Wrapper if missing
         working-directory: ./audio-cutter-app
         run: |
           if [ ! -f gradlew ]; then
-            echo "Generando gradle wrapper..."
             gradle wrapper --gradle-version 8.7 --distribution-type bin
           fi
           chmod +x gradlew
@@ -50,9 +46,26 @@ jobs:
 
       - name: Build Release APK
         working-directory: ./audio-cutter-app
-        run: ./gradlew assembleRelease --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease --stacktrace 2>&1 | tee ../build.log
+          echo "PIPESTATUS=$PIPESTATUS exit was $?"
+        continue-on-error: false
+
+      - name: Expose diagnostics on failure
+        if: failure()
+        run: |
+          echo "=== build.log last 300 lines ==="
+          tail -n 300 build.log || true
+          echo "=== filtrando errores ==="
+          grep -E -A 10 -B 5 "error|Error|FAILED|FAILURE|Exception" build.log | tail -n 200 || true
+          # Publicar como annotation
+          while IFS= read -r line; do
+            printf '::error::%s\n' "${line//'%'/'%25'}" | head -c 1000
+          done < <(grep -i "error" build.log | head -n 20) || true
 
       - name: Rename APK to AudioCutter_Release_v1.0.apk
+        if: success()
         run: |
           ls -lh audio-cutter-app/app/build/outputs/apk/release/
           cp audio-cutter-app/app/build/outputs/apk/release/app-release.apk audio-cutter-app/AudioCutter_Release_v1.0.apk
@@ -61,6 +74,7 @@ jobs:
           sha256sum ./AudioCutter_Release_v1.0.apk
 
       - name: Upload Release APK Artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: AudioCutter_Release_v1.0
@@ -69,7 +83,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/arena/dfa080a3-cli-google-drive' || github.ref == 'refs/heads/main'
+        if: success() && (github.ref == 'refs/heads/arena/dfa080a3-cli-google-drive' || github.ref == 'refs/heads/main')
         uses: softprops/action-gh-release@v2
         with:
           tag_name: AudioCutter_Release_v1.0
