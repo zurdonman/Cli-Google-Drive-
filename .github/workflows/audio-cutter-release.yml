@@ -1,0 +1,120 @@
+name: Build Audio Cutter Release APK
+on:
+  push:
+    branches: [ main, arena/dfa080a3-cli-google-drive ]
+    paths:
+      - 'audio-cutter-app/**'
+      - '.github/workflows/audio-cutter-release.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'audio-cutter-app/**'
+      - '.github/workflows/audio-cutter-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
+
+      - name: Generate Gradle Wrapper if missing
+        working-directory: ./audio-cutter-app
+        run: |
+          if [ ! -f gradlew ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
+          chmod +x gradlew
+          ./gradlew --version
+
+      - name: Build Release APK
+        working-directory: ./audio-cutter-app
+        run: |
+          set -o pipefail
+          ./gradlew clean assembleRelease --stacktrace 2>&1 | tee ../build.log
+          echo "=== BUILD OUTPUTS ==="
+          find . -name "*.apk" -type f | head -20
+          ls -lh app/build/outputs/apk/release/ 2>&1 || true
+          ls -R app/build/outputs/ 2>&1 | head -n 100
+
+      - name: Post failure with manifest dump
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LOG="build.log"
+          if [ ! -f "$LOG" ]; then LOG="../build.log"; fi
+          echo "=== MANIFEST EN RUNNER ===" > /tmp/full.txt
+          cat audio-cutter-app/app/src/main/AndroidManifest.xml >> /tmp/full.txt 2>&1 || echo "no manifest" >> /tmp/full.txt
+          echo "" >> /tmp/full.txt
+          echo "=== PRIMER ERROR ===" >> /tmp/full.txt
+          grep -n -i "error\|FAILED\|What went wrong" "$LOG" | head -n 40 >> /tmp/full.txt || true
+          head -c 7000 /tmp/full.txt > /tmp/body.txt
+          echo '```' > /tmp/final.txt
+          cat /tmp/body.txt >> /tmp/final.txt
+          echo '```' >> /tmp/final.txt
+          cat /tmp/final.txt
+          gh pr comment 10 --body-file /tmp/final.txt 2>&1 || true
+
+      - name: Rename APK to AudioCutter_Release_v1.0.apk
+        if: success()
+        run: |
+          echo "Buscando APK..."
+          find audio-cutter-app -name "*.apk" -type f
+          APK=$(find audio-cutter-app -name "*.apk" -type f | head -1)
+          if [ -z "$APK" ]; then
+            echo "No APK found"
+            find . -name "*.apk" -type f
+            ls -R audio-cutter-app/app/build/ 2>&1 | head -n 50
+            exit 1
+          fi
+          echo "APK encontrado: $APK"
+          cp "$APK" ./AudioCutter_Release_v1.0.apk
+          cp "$APK" audio-cutter-app/AudioCutter_Release_v1.0.apk
+          ls -lh ./AudioCutter_Release_v1.0.apk
+          sha256sum ./AudioCutter_Release_v1.0.apk
+
+      - name: Upload Release APK Artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioCutter_Release_v1.0
+          path: ./AudioCutter_Release_v1.0.apk
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: success() && (github.ref == 'refs/heads/arena/dfa080a3-cli-google-drive' || github.ref == 'refs/heads/main')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: AudioCutter_Release_v1.0
+          name: Audio Cutter Release v1.0 - Plug & Play
+          body: |
+            APK plug & play para cortar audios - v1.0
+            - Modo 1: Trozos proporcionales (2,3,4...)
+            - Modo 2: Trozos por memoria (5MB, 10MB...)
+            - Modo 3: Por segundos
+            - Botón LOG en carpeta elegida + permisos SAF escritura
+            Instala el APK y úsalo directo.
+          files: ./AudioCutter_Release_v1.0.apk
+          draft: false
+          prerelease: false
+          make_latest: false
