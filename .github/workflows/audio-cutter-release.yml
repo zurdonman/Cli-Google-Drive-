@@ -25,6 +25,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Debug manifest before build
+        run: |
+          echo "=== MANIFEST CONTENT ==="
+          cat audio-cutter-app/app/src/main/AndroidManifest.xml
+          echo "=== LAYOUT line 15 ==="
+          sed -n '10,20p' audio-cutter-app/app/src/main/res/layout/activity_main.xml
+          echo "=== GRADLE PROPERTIES ==="
+          cat audio-cutter-app/gradle.properties
+          echo "=== APP BUILD.GRADLE ==="
+          cat audio-cutter-app/app/build.gradle | head -n 30
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
