@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="match_parent">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -9,9 +13,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Audio Cutter Release (Plug & Play)"
-        android:textSize="24sp"
+        android:textSize="22sp"
         android:textStyle="bold"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="12dp"/>
 
     <Button
         android:id="@+id/btnSelectAudio"
@@ -24,35 +28,35 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Ningún audio seleccionado"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="12dp"
         android:textColor="@android:color/darker_gray"/>
 
     <Button
         android:id="@+id/btnSelectFolder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="2. Seleccionar Carpeta de Destino" />
+        android:text="2. Seleccionar Carpeta de Destino (trozos)" />
 
     <TextView
         android:id="@+id/tvFolderPath"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Ninguna carpeta seleccionada"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="12dp"
         android:textColor="@android:color/darker_gray"/>
 
     <Button
-        android:id="@+id/btnSaveLog"
+        android:id="@+id/btnSelectLogFolder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="3. Seleccionar Carpeta para Log" />
+        android:text="3. Seleccionar Carpeta para Log (depuración)" />
 
     <TextView
         android:id="@+id/tvLogPath"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Ninguna carpeta de log seleccionada"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="12dp"
         android:textColor="@android:color/darker_gray"/>
 
     <RadioGroup
@@ -60,51 +64,44 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginBottom="16dp">
+        android:layout_marginBottom="12dp">
 
         <RadioButton
             android:id="@+id/rbProportional"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Modo 1: Trozos proporcionales (ej. 2, 3, 4...)" />
+            android:text="Modo 1: Trozos proporcionales (ej. 2, 3, 4...)"
+            android:checked="true" />
 
-        <LinearLayout
+        <EditText
+            android:id="@+id/etProportional"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <EditText
-                android:id="@+id/etProportional"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="Número de trozos (ej. 3)"
-                android:inputType="number" />
-        </LinearLayout>
+            android:hint="Número de trozos (ej. 3)"
+            android:inputType="number"
+            android:text="3" />
 
         <RadioButton
             android:id="@+id/rbMemory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Modo 2: Trozos por memoria (ej. 5MB, 10MB...)" />
+            android:text="Modo 2: Trozos por memoria (ej. 5MB, 10MB...)"
+            android:layout_marginTop="8dp" />
 
-        <LinearLayout
+        <EditText
+            android:id="@+id/etMemory"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <EditText
-                android:id="@+id/etMemory"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="Tamaño por trozo (MB)"
-                android:inputType="number" />
-        </LinearLayout>
+            android:hint="Tamaño por trozo (MB) ej. 5"
+            android:inputType="number"
+            android:text="5" />
 
         <RadioButton
             android:id="@+id/rbSeconds"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Modo 3: Segundos (Inicio - Fin)" />
+            android:text="Modo 3: Por segundos (Inicio - Fin)"
+            android:layout_marginTop="8dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -116,7 +113,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:hint="Inicio (seg)"
-                android:inputType="number" />
+                android:inputType="number"
+                android:visibility="gone" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -129,7 +127,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:hint="Fin (seg)"
-                android:inputType="number" />
+                android:inputType="number"
+                android:visibility="gone" />
         </LinearLayout>
     </RadioGroup>
 
@@ -137,23 +136,17 @@
         android:id="@+id/btnCut"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="4. Cortar y Guardar (Plug & Play)"
+        android:text="4.✂️ CORTAR Y GUARDAR (Plug & Play)"
         android:backgroundTint="@android:color/holo_green_dark"
-        android:layout_marginBottom="16dp"/>
+        android:textStyle="bold"
+        android:layout_marginBottom="12dp"/>
 
     <Button
         android:id="@+id/btnSaveLog"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="5. Guardar Log en Carpeta"
+        android:text="5.💾 GUARDAR LOG en carpeta elegida"
         android:backgroundTint="@android:color/holo_blue_dark"/>
 
-    <TextView
-        android:id="@+id/tvLogPath"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Ninguna carpeta de log seleccionada"
-        android:layout_marginBottom="16dp"
-        android:textColor="@android:color/darker_gray"/>
-
 </LinearLayout>
+</ScrollView>

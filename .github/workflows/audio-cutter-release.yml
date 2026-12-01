@@ -2,12 +2,23 @@ name: Build Audio Cutter Release APK
 on:
   push:
     branches: [ main, arena/dfa080a3-cli-google-drive ]
+    paths:
+      - 'audio-cutter-app/**'
+      - '.github/workflows/audio-cutter-release.yml'
   pull_request:
     branches: [ main ]
+    paths:
+      - 'audio-cutter-app/**'
+      - '.github/workflows/audio-cutter-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -18,23 +29,54 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Install Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          api-level: 34
-          ndk-version: '25.2.9519653'
 
-      - name: Grant permissions
-        run: sudo chmod +x ./audio-cutter-app/gradlew
+      - name: Generate Gradle Wrapper if missing
+        working-directory: ./audio-cutter-app
+        run: |
+          if [ ! -f gradlew ]; then
+            echo "Generando gradle wrapper..."
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
+          chmod +x gradlew
+          ./gradlew --version
 
       - name: Build Release APK
         working-directory: ./audio-cutter-app
+        run: ./gradlew assembleRelease --stacktrace
+
+      - name: Rename APK to AudioCutter_Release_v1.0.apk
         run: |
-          ./gradlew assembleRelease
-          
-      - name: Upload Release APK
+          ls -lh audio-cutter-app/app/build/outputs/apk/release/
+          cp audio-cutter-app/app/build/outputs/apk/release/app-release.apk audio-cutter-app/AudioCutter_Release_v1.0.apk
+          cp audio-cutter-app/app/build/outputs/apk/release/app-release.apk ./AudioCutter_Release_v1.0.apk
+          ls -lh AudioCutter_Release_v1.0.apk
+
+      - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: AudioCutter_Release_v1.0
-          path: ./audio-cutter-app/app/build/outputs/apk/release/app-release.apk
+          path: ./AudioCutter_Release_v1.0.apk
           retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: github.ref == 'refs/heads/arena/dfa080a3-cli-google-drive' || github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: AudioCutter_Release_v1.0
+          name: Audio Cutter Release v1.0 - Plug & Play
+          body: |
+            APK plug & play para cortar audios.
+            - Modo 1: Trozos proporcionales (2,3,4...)
+            - Modo 2: Trozos por memoria (5MB, 10MB...)
+            - Modo 3: Por segundos
+            - Botón para guardar LOG en carpeta elegida + permisos de escritura
+            Instala el APK y úsalo directamente.
+          files: |
+            ./AudioCutter_Release_v1.0.apk
+          draft: false
+          prerelease: false
+          make_latest: false
+          fail_on_unmatched_files: false
