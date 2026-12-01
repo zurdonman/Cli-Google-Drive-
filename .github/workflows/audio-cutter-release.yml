@@ -59,7 +59,7 @@ jobs:
           LOG="build.log"
           if [ ! -f "$LOG" ]; then LOG="../build.log"; fi
           echo "=== MANIFEST EN RUNNER ===" > /tmp/full.txt
-          cat audio-cutter-app/app/src/main/AndroidManifest.xml >> /tmp/full.txt 2>&1 || cat app/src/main/AndroidManifest.xml >> /tmp/full.txt 2>&1 || echo "no manifest" >> /tmp/full.txt
+          cat audio-cutter-app/app/src/main/AndroidManifest.xml >> /tmp/full.txt 2>&1 || echo "no manifest" >> /tmp/full.txt
           echo "" >> /tmp/full.txt
           echo "=== PRIMER ERROR ===" >> /tmp/full.txt
           grep -n -i "error\|FAILED\|What went wrong" "$LOG" | head -n 40 >> /tmp/full.txt || true
@@ -76,6 +76,7 @@ jobs:
           ls -lh audio-cutter-app/app/build/outputs/apk/release/
           cp audio-cutter-app/app/build/outputs/apk/release/app-release.apk ./AudioCutter_Release_v1.0.apk
           ls -lh AudioCutter_Release_v1.0.apk
+          sha256sum ./AudioCutter_Release_v1.0.apk
 
       - name: Upload Release APK Artifact
         if: success()
@@ -97,7 +98,8 @@ jobs:
             - Modo 1: Trozos proporcionales (2,3,4...)
             - Modo 2: Trozos por memoria (5MB, 10MB...)
             - Modo 3: Por segundos
-            - Botón LOG en carpeta elegida
+            - Botón LOG en carpeta elegida + permisos escritura SAF
+            Instala el APK y úsalo.
           files: ./AudioCutter_Release_v1.0.apk
           draft: false
           prerelease: false
