@@ -1,0 +1,9 @@
+# Fotogramas intermedios: se regeneran con render.py / render2.py
+out/frames/
+out2/frames/
+stills2/raw*.png
+
+# Audio intermedio (los mp3/wav de narración se regeneran con TTS)
+*.wav
+*.log
+__pycache__/

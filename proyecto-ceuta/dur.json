@@ -1,0 +1,65 @@
+[
+  {
+    "id": "l1",
+    "text": "Dos ciudades de ochenta mil habitantes, en la orilla equivocada del mapa.",
+    "t0": 0.0,
+    "t1": 5.24,
+    "dur": 5.24
+  },
+  {
+    "id": "l2",
+    "text": "El treinta de julio de dos mil veintiséis, setenta mil personas cruzaron el Tarajal en cuarenta y ocho horas.",
+    "t0": 6.04,
+    "t1": 13.24,
+    "dur": 7.2
+  },
+  {
+    "id": "l3",
+    "text": "Un tribunal había cambiado las devoluciones en caliente. Alguien convirtió esa sentencia en un bulo.",
+    "t0": 14.04,
+    "t1": 20.72,
+    "dur": 6.68
+  },
+  {
+    "id": "l4",
+    "text": "El Gobierno culpó a las mafias. El CNI no vio mano marroquí. La Policía identificó a dieciocho funcionarios de Rabat.",
+    "t0": 21.52,
+    "t1": 30.36,
+    "dur": 8.84
+  },
+  {
+    "id": "l5",
+    "text": "Sánchez habló de redes prorrusas e israelíes. Israel y Marruecos anunciaron embajadas seis semanas después.",
+    "t0": 31.16,
+    "t1": 39.2,
+    "dur": 8.04
+  },
+  {
+    "id": "l6",
+    "text": "Móvil hay. Prueba, no. Y un móvil no es una prueba.",
+    "t0": 40.0,
+    "t1": 44.68,
+    "dur": 4.68
+  },
+  {
+    "id": "l7",
+    "text": "¿Le conviene a Israel un Gobierno de PP y Vox? Probablemente. ¿Es eso una orden? No consta.",
+    "t0": 45.48,
+    "t1": 53.44,
+    "dur": 7.96
+  },
+  {
+    "id": "l8",
+    "text": "Sánchez dimitió por la derrota. Y al renunciar al escaño perdió el aforamiento. Huyendo del juez, no parece.",
+    "t0": 54.24,
+    "t1": 62.84,
+    "dur": 8.6
+  },
+  {
+    "id": "l9",
+    "text": "La pregunta no es quién ganó. Es qué se puede probar.",
+    "t0": 63.64,
+    "t1": 68.32,
+    "dur": 4.68
+  }
+]

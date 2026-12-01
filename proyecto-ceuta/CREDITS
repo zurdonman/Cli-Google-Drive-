@@ -1,0 +1,43 @@
+CREDITS — "Ceuta: el expediente"
+
+Película
+  Dirección, guion, imagen y sonido: producido por el agente en este repositorio.
+  Narrración: voz sintetizada (TTS del harness de agentes, castellano es-ES).
+  Voz elegida por el usuario en una audición de dos candidatas. Voz sintética: no es una persona real.
+  Los WAV por línea (voices/) y la narración completa se generan fuera de la librería Lemo-Opuscar
+  y se consumen con su mismo formato (<id>.wav + dur.json), sin modificar core/.
+
+Imagen
+  Motor 3D: renderizador propio en Python + numpy (voxel-splatting ortográfico), ver render.py (v1)
+  y render2.py (v2, con reparto de arcilla). Los personajes están dibujados con primitivas
+  (esferas, cilindros, cajas sombreadas); no son modelos 3D importados ni capturas de nadie.
+  Tipografía: DejaVu Sans / DejaVu Sans Mono / DejaVu Serif (Bitstream Vera + Arev, licencias libres,
+  ver /usr/share/doc/fonts-dejavu-core/copyright). OFL-compatible para este uso.
+  Maqueta: GEOMETRÍA ESQUEMÁTICA DECLARADA, generada por procedimiento. No reproduce la geometría
+  real de Ceuta ni usa datos catastrales. Es un recurso visual, no un plano. Se dice en pantalla.
+  No se ha usado ninguna imagen generada por IA, ni fotografías, ni imágenes de satélite.
+
+Sonido
+  Música y foley: sintetizados con numpy en audio.py (colchón de re menor, campanas por capa,
+  pulsos, clics). Cero samples de terceros, cero librerías de instrumentos.
+  No hay material musical de terceros ni grabaciones de campo.
+
+Datos y fuentes periodísticas
+  Todas las cifras están en FACTS.md con su URL. Fuentes citadas en el film:
+    RTVE · El País · El Mundo · El Confidencial · La Sexta · infodefensa · ABC · EFE · AP
+    Informes citados: CNI (11 nov 2026) y Policía Nacional (13 nov 2026)
+    STS 814/2026 (Sala Tercera, 29 jun 2026)
+  Los datos se citan como hechos publicados por esas fuentes; la película no afirma más que eso.
+
+Software de terceros
+  numpy (BSD-3), Pillow (MIT-CMU), ffmpeg (LGPL/GPL según build). Todos como herramientas.
+
+Lo que este film NO hace
+  No ilustra personas: ni migrantes, ni víctimas, ni políticos. No usa imágenes de cadáveres.
+  Los personajes de la v2 son genéricos y ficticios, definidos por oficio: no llevan nombre,
+  no llevan bandera ni rasgo nacional, y no representan a ninguna persona concreta.
+  No afirma autoría estatal de la crisis de Ceuta. No imputa delitos a nadie.
+  Las tres etiquetas de honestidad (HECHO / INTERPRETACIÓN / NO PROBADO) están en pantalla.
+
+Licencia del film
+  Obra propia. Puedes compartirla citando la fuente. Los datos de terceros mantienen sus términos.
