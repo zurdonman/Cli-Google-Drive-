@@ -31,7 +31,7 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK - install required packages
+      - name: Setup Android SDK
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
@@ -51,40 +51,28 @@ jobs:
           set -o pipefail
           ./gradlew assembleRelease --stacktrace 2>&1 | tee ../build.log
 
-      - name: Post failure tail to PR or summary
+      - name: Post failure tail to PR
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "=== buscando build.log ==="
-          ls -lh build.log audio-cutter-app/build.log ../build.log 2>&1 || true
-          ls -lh *.log 2>&1 || true
-          # elegir el que exista
           LOG="build.log"
-          if [ ! -f "$LOG" ] && [ -f "../build.log" ]; then LOG="../build.log"; fi
-          if [ ! -f "$LOG" ] && [ -f "audio-cutter-app/build.log" ]; then LOG="audio-cutter-app/build.log"; fi
-          echo "LOG elegido: $LOG"
-          tail -n 150 "$LOG" 2>&1 | head -c 8000 > /tmp/tail.txt || echo "no log" > /tmp/tail.txt
-          echo "===TAIL==="; cat /tmp/tail.txt; echo "===END TAIL==="
-          # Añadir a summary (siempre visible en API via check-run output?)
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          cat /tmp/tail.txt >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          # Intentar comentar en PR 10 (rama arena/dfa080a3-cli-google-drive)
-          echo '```' > /tmp/body.txt
-          echo "Fallo build $GITHUB_RUN_ID - tail:" >> /tmp/body.txt
-          cat /tmp/tail.txt >> /tmp/body.txt
-          echo '```' >> /tmp/body.txt
-          gh pr view 10 --json number 2>&1 | head
-          gh pr comment 10 --body-file /tmp/body.txt 2>&1 || echo "no se pudo comentar PR 10"
-          # También intentar comentar en PR del evento si existe
+          if [ ! -f "$LOG" ]; then LOG="../build.log"; fi
+          echo "LOG=$LOG"; ls -lh "$LOG" || true
+          echo "=== PRIMER ERROR ===" > /tmp/tail.txt
+          grep -n -i "error\|FAILED\|FAILURE\|What went wrong" "$LOG" | head -n 40 >> /tmp/tail.txt || true
+          echo "" >> /tmp/tail.txt
+          echo "=== TAIL 100 ===" >> /tmp/tail.txt
+          tail -n 100 "$LOG" >> /tmp/tail.txt || true
+          head -c 7000 /tmp/tail.txt > /tmp/body.txt
+          echo '```' > /tmp/final.txt
+          cat /tmp/body.txt >> /tmp/final.txt
+          echo '```' >> /tmp/final.txt
+          cat /tmp/final.txt
+          gh pr comment 10 --body-file /tmp/final.txt 2>&1 || true
           if [ "${{ github.event.pull_request.number }}" != "" ]; then
-            gh pr comment ${{ github.event.pull_request.number }} --body-file /tmp/body.txt 2>&1 || true
+            gh pr comment ${{ github.event.pull_request.number }} --body-file /tmp/final.txt 2>&1 || true
           fi
-          # También como annotation visible en UI y API
-          while IFS= read -r line; do
-            echo "::error::$line"
-          done < /tmp/tail.txt
 
       - name: Rename APK to AudioCutter_Release_v1.0.apk
         if: success()
