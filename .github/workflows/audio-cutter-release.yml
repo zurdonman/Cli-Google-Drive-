@@ -14,6 +14,8 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+  issues: write
 
 jobs:
   build:
@@ -31,7 +33,6 @@ jobs:
 
       - name: Setup Android SDK - install required packages
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
 
@@ -50,22 +51,36 @@ jobs:
           set -o pipefail
           ./gradlew assembleRelease --stacktrace 2>&1 | tee ../build.log
 
-      - name: Upload build.log on failure (diagnostico)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log-failure
-          path: build.log
-          retention-days: 7
+      - name: Comment build failure on PR (PR only)
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Build failed, posting tail to PR..."
+          tail -n 150 ../build.log | head -c 5000 > /tmp/tail.txt
+          echo '```' > /tmp/body.txt
+          cat /tmp/tail.txt >> /tmp/body.txt
+          echo '```' >> /tmp/body.txt
+          gh pr comment ${{ github.event.pull_request.number }} --body-file /tmp/body.txt || true
+          echo "===TAIL==="
+          cat /tmp/tail.txt
+
+      - name: Post failure tail to summary (push)
+        if: failure() && github.event_name != 'pull_request'
+        run: |
+          echo "## Build failed - tail" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -n 120 build.log >> $GITHUB_STEP_SUMMARY || tail -n 120 ../build.log >> $GITHUB_STEP_SUMMARY || true
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "===TAIL PUSH==="
+          tail -n 150 build.log 2>&1 || tail -n 150 ../build.log 2>&1 || true
 
       - name: Rename APK to AudioCutter_Release_v1.0.apk
         if: success()
         run: |
           ls -lh audio-cutter-app/app/build/outputs/apk/release/
-          cp audio-cutter-app/app/build/outputs/apk/release/app-release.apk audio-cutter-app/AudioCutter_Release_v1.0.apk
           cp audio-cutter-app/app/build/outputs/apk/release/app-release.apk ./AudioCutter_Release_v1.0.apk
           ls -lh AudioCutter_Release_v1.0.apk
-          sha256sum ./AudioCutter_Release_v1.0.apk
 
       - name: Upload Release APK Artifact
         if: success()
@@ -83,15 +98,13 @@ jobs:
           tag_name: AudioCutter_Release_v1.0
           name: Audio Cutter Release v1.0 - Plug & Play
           body: |
-            APK plug & play para cortar audios - v1.0 (fix escritura SAF + log).
+            APK plug & play para cortar audios - v1.0 (SAF escritura + log).
             - Modo 1: Trozos proporcionales (2,3,4...)
             - Modo 2: Trozos por memoria (5MB, 10MB...)
             - Modo 3: Por segundos
-            - Botón para guardar LOG en carpeta elegida + permisos de escritura SAF
-            Instala el APK y úsalo directamente.
-          files: |
-            ./AudioCutter_Release_v1.0.apk
+            - Botón para guardar LOG en carpeta elegida
+            Instala el APK y úsalo.
+          files: ./AudioCutter_Release_v1.0.apk
           draft: false
           prerelease: false
           make_latest: false
-          fail_on_unmatched_files: false
