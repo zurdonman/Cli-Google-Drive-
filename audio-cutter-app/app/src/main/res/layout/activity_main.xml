@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Audio Cutter Release (Plug & Play)"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"/>
+
+    <Button
+        android:id="@+id/btnSelectAudio"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="1. Seleccionar Audio" />
+
+    <TextView
+        android:id="@+id/tvAudioPath"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ningún audio seleccionado"
+        android:layout_marginBottom="16dp"
+        android:textColor="@android:color/darker_gray"/>
+
+    <Button
+        android:id="@+id/btnSelectFolder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="2. Seleccionar Carpeta de Destino" />
+
+    <TextView
+        android:id="@+id/tvFolderPath"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ninguna carpeta seleccionada"
+        android:layout_marginBottom="16dp"
+        android:textColor="@android:color/darker_gray"/>
+
+    <Button
+        android:id="@+id/btnSaveLog"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="3. Seleccionar Carpeta para Log" />
+
+    <TextView
+        android:id="@+id/tvLogPath"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ninguna carpeta de log seleccionada"
+        android:layout_marginBottom="16dp"
+        android:textColor="@android:color/darker_gray"/>
+
+    <RadioGroup
+        android:id="@+id/radioGroupMode"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="16dp">
+
+        <RadioButton
+            android:id="@+id/rbProportional"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Modo 1: Trozos proporcionales (ej. 2, 3, 4...)" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <EditText
+                android:id="@+id/etProportional"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Número de trozos (ej. 3)"
+                android:inputType="number" />
+        </LinearLayout>
+
+        <RadioButton
+            android:id="@+id/rbMemory"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Modo 2: Trozos por memoria (ej. 5MB, 10MB...)" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <EditText
+                android:id="@+id/etMemory"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Tamaño por trozo (MB)"
+                android:inputType="number" />
+        </LinearLayout>
+
+        <RadioButton
+            android:id="@+id/rbSeconds"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Modo 3: Segundos (Inicio - Fin)" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <EditText
+                android:id="@+id/etStartTime"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Inicio (seg)"
+                android:inputType="number" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=" - "
+                android:layout_gravity="center_vertical"
+                android:layout_marginHorizontal="8dp"/>
+            <EditText
+                android:id="@+id/etEndTime"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Fin (seg)"
+                android:inputType="number" />
+        </LinearLayout>
+    </RadioGroup>
+
+    <Button
+        android:id="@+id/btnCut"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="4. Cortar y Guardar (Plug & Play)"
+        android:backgroundTint="@android:color/holo_green_dark"
+        android:layout_marginBottom="16dp"/>
+
+    <Button
+        android:id="@+id/btnSaveLog"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="5. Guardar Log en Carpeta"
+        android:backgroundTint="@android:color/holo_blue_dark"/>
+
+    <TextView
+        android:id="@+id/tvLogPath"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ninguna carpeta de log seleccionada"
+        android:layout_marginBottom="16dp"
+        android:textColor="@android:color/darker_gray"/>
+
+</LinearLayout>

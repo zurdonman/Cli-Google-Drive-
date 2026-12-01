@@ -1,0 +1,40 @@
+name: Build Audio Cutter Release APK
+on:
+  push:
+    branches: [ main, arena/dfa080a3-cli-google-drive ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          ndk-version: '25.2.9519653'
+
+      - name: Grant permissions
+        run: sudo chmod +x ./audio-cutter-app/gradlew
+
+      - name: Build Release APK
+        working-directory: ./audio-cutter-app
+        run: |
+          ./gradlew assembleRelease
+          
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioCutter_Release_v1.0
+          path: ./audio-cutter-app/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
