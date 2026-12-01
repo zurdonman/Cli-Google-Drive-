@@ -1,13 +1,13 @@
 # Ceuta: el expediente
 
-Documental de **9:21** en español, en **10 capítulos**, sobre la crisis de Ceuta del 30 y 31 de julio
+Documental de **9:23** en español, en **10 capítulos**, sobre la crisis de Ceuta del 30 y 31 de julio
 de 2026: la sentencia del Supremo, las entradas a nado, las tres cifras oficiales, el programa de PP y
 Vox, **la teoría conspirativa contada entera** y desmontada después, y las elecciones del 29N con los
 resultados completos.
 
 | Versión | Archivo | Duración |
 |---|---|---|
-| **v3** (recomendada) | `v3/ceuta-v3-web.mp4` · master `v3/ceuta-v3-master.mp4` | 9:21, 1280×720, 10 capítulos |
+| **v3** (recomendada) | `v3/ceuta-v3-web.mp4` (34 MB) · master `v3/ceuta-v3-master.mp4` | 9:23, 1280×720, 10 capítulos |
 | v2 (obsoleta) | `out2/ceuta-el-expediente_v2_web.mp4` | 1:17 |
 | v1 (obsoleta) | `out/ceuta-el-expediente.mp4` | 1:17 |
 
@@ -25,7 +25,15 @@ resultados completos.
 | 08 | LAS URNAS | 29N: 79,52 %, PP 132, PSOE 116, Vox 52, SALF 462.618 votos y 0 escaños |
 | 09 | LOS NÚMEROS | variación de escaños, quién sube y quién se hunde, 14 de 48 candidaturas |
 | 10 | EL DESPUÉS | dimisión del 30N, el aforamiento (arts. 71 y 102 CE), lo que sí encaja y lo que sigue abierto |
-| — | CIERRE | instrucciones de lectura + **llamada al espectador**: ¿parte 2?, ¿en qué me equivoco?, ¿qué falta? |
+| — | CIERRE | instrucciones de lectura + **llamada al espectador en pantalla y en la voz**: ¿parte 2?, ¿en qué me equivoco?, ¿qué falta? — «déjalo en los comentarios» |
+
+## En Google Drive
+
+| Archivo | ID |
+|---|---|
+| `CEUTA - el expediente (v3, 9 min, 10 capítulos).mp4` (raíz de Mi unidad, público) | `1BwTUxyiQlNjcxke08j4OAeV8ZbZt1gbk` |
+| `CEUTA v3 - cartel.jpg` (público) | `1uLPC-ZV_r4qpSTWCjl3d3gEXTo4Y7mZG` |
+| `CEUTA v3 - subtitulos.srt` (público) | `1pJBgygXwnRUP157uZR3OI3ghzhH6n9Lv` |
 
 ## Archivos
 
