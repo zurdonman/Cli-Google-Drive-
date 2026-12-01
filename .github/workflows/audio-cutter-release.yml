@@ -49,20 +49,14 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew assembleRelease --stacktrace 2>&1 | tee ../build.log
-          echo "PIPESTATUS=$PIPESTATUS exit was $?"
-        continue-on-error: false
 
-      - name: Expose diagnostics on failure
+      - name: Upload build.log on failure (diagnostico)
         if: failure()
-        run: |
-          echo "=== build.log last 300 lines ==="
-          tail -n 300 build.log || true
-          echo "=== filtrando errores ==="
-          grep -E -A 10 -B 5 "error|Error|FAILED|FAILURE|Exception" build.log | tail -n 200 || true
-          # Publicar como annotation
-          while IFS= read -r line; do
-            printf '::error::%s\n' "${line//'%'/'%25'}" | head -c 1000
-          done < <(grep -i "error" build.log | head -n 20) || true
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-failure
+          path: build.log
+          retention-days: 7
 
       - name: Rename APK to AudioCutter_Release_v1.0.apk
         if: success()
