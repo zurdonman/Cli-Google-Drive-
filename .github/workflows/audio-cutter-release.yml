@@ -25,17 +25,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Debug manifest before build
-        run: |
-          echo "=== MANIFEST CONTENT ==="
-          cat audio-cutter-app/app/src/main/AndroidManifest.xml
-          echo "=== LAYOUT line 15 ==="
-          sed -n '10,20p' audio-cutter-app/app/src/main/res/layout/activity_main.xml
-          echo "=== GRADLE PROPERTIES ==="
-          cat audio-cutter-app/gradle.properties
-          echo "=== APP BUILD.GRADLE ==="
-          cat audio-cutter-app/app/build.gradle | head -n 30
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -60,30 +49,26 @@ jobs:
         working-directory: ./audio-cutter-app
         run: |
           set -o pipefail
-          ./gradlew assembleRelease --stacktrace 2>&1 | tee ../build.log
+          ./gradlew clean assembleRelease --stacktrace 2>&1 | tee ../build.log
 
-      - name: Post failure tail to PR
+      - name: Post failure with manifest dump
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           LOG="build.log"
           if [ ! -f "$LOG" ]; then LOG="../build.log"; fi
-          echo "LOG=$LOG"; ls -lh "$LOG" || true
-          echo "=== PRIMER ERROR ===" > /tmp/tail.txt
-          grep -n -i "error\|FAILED\|FAILURE\|What went wrong" "$LOG" | head -n 40 >> /tmp/tail.txt || true
-          echo "" >> /tmp/tail.txt
-          echo "=== TAIL 100 ===" >> /tmp/tail.txt
-          tail -n 100 "$LOG" >> /tmp/tail.txt || true
-          head -c 7000 /tmp/tail.txt > /tmp/body.txt
+          echo "=== MANIFEST EN RUNNER ===" > /tmp/full.txt
+          cat audio-cutter-app/app/src/main/AndroidManifest.xml >> /tmp/full.txt 2>&1 || cat app/src/main/AndroidManifest.xml >> /tmp/full.txt 2>&1 || echo "no manifest" >> /tmp/full.txt
+          echo "" >> /tmp/full.txt
+          echo "=== PRIMER ERROR ===" >> /tmp/full.txt
+          grep -n -i "error\|FAILED\|What went wrong" "$LOG" | head -n 40 >> /tmp/full.txt || true
+          head -c 7000 /tmp/full.txt > /tmp/body.txt
           echo '```' > /tmp/final.txt
           cat /tmp/body.txt >> /tmp/final.txt
           echo '```' >> /tmp/final.txt
           cat /tmp/final.txt
           gh pr comment 10 --body-file /tmp/final.txt 2>&1 || true
-          if [ "${{ github.event.pull_request.number }}" != "" ]; then
-            gh pr comment ${{ github.event.pull_request.number }} --body-file /tmp/final.txt 2>&1 || true
-          fi
 
       - name: Rename APK to AudioCutter_Release_v1.0.apk
         if: success()
@@ -108,12 +93,11 @@ jobs:
           tag_name: AudioCutter_Release_v1.0
           name: Audio Cutter Release v1.0 - Plug & Play
           body: |
-            APK plug & play para cortar audios - v1.0 (SAF escritura + log).
+            APK plug & play para cortar audios - v1.0
             - Modo 1: Trozos proporcionales (2,3,4...)
             - Modo 2: Trozos por memoria (5MB, 10MB...)
             - Modo 3: Por segundos
-            - Botón para guardar LOG en carpeta elegida
-            Instala el APK y úsalo.
+            - Botón LOG en carpeta elegida
           files: ./AudioCutter_Release_v1.0.apk
           draft: false
           prerelease: false
