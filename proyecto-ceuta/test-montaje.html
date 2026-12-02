@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test de montaje · CEUTA, EL EXPEDIENTE (2D)</title>
+<style>
+:root{
+  --bg:#0b0d11; --panel:#12161d; --panel2:#171c25; --line:#252c38;
+  --ink:#eef2f8; --dim:#8e98a8; --gold:#e2b05c; --red:#e2766c; --green:#8cc8a0;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans: "Helvetica Neue", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --cond: "Haettenschweiler", "Arial Narrow", Impact, var(--sans);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+body{
+  background:
+    radial-gradient(1200px 600px at 80% -10%, #1a2230 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, #171d26 0%, transparent 60%),
+    var(--bg);
+  min-height:100vh;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 22px 90px}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:26px;
+  display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
+.kick{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}
+h1{font-family:var(--cond);font-weight:400;font-size:clamp(30px,5vw,54px);line-height:.98;margin:.25em 0 .18em;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--gold)}
+.sub{color:var(--dim);font-size:14px;max-width:62ch;line-height:1.5}
+.bar{height:3px;background:#1b212b;border-radius:2px;overflow:hidden;margin-top:20px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6a2e,var(--gold));transition:width .35s ease}
+.meta{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.12em;margin-top:8px;display:flex;justify-content:space-between}
+
+.card{background:linear-gradient(180deg,#141922,#10141b);border:1px solid var(--line);border-radius:14px;padding:26px 26px 22px;margin-top:22px;
+  box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.qnum{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--gold)}
+.q{font-size:clamp(20px,2.6vw,29px);line-height:1.2;margin:8px 0 6px;font-weight:600}
+.hint{color:var(--dim);font-size:13.5px;margin-bottom:20px;line-height:1.5}
+.opts{display:grid;gap:12px}
+.opts.two{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.opts.three{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.opts.five{grid-template-columns:repeat(auto-fit,minmax(196px,1fr))}
+.opt{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:14px;cursor:pointer;position:relative;
+  transition:border-color .16s,transform .16s,background .16s;display:flex;flex-direction:column;gap:10px;min-height:0}
+.opt:hover{border-color:#3b4759;transform:translateY(-1px)}
+.opt.sel{border-color:var(--gold);background:#1a1f27;box-shadow:0 0 0 1px rgba(226,176,92,.35) inset}
+.opt .k{position:absolute;top:10px;right:12px;font-family:var(--mono);font-size:10px;color:#5f6a7b}
+.opt.sel .k{color:var(--gold)}
+.opt b{font-size:15px;font-weight:600;display:block;padding-right:18px}
+.opt span{color:var(--dim);font-size:12.5px;line-height:1.45;display:block}
+.rec{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:#0d1014;background:var(--gold);
+  border-radius:3px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.pv{border-radius:7px;overflow:hidden;border:1px solid #2a3240;background:#080a0d}
+.pv svg{display:block;width:100%;height:auto}
+.sw{display:flex;gap:6px;margin-top:2px}
+.sw i{height:22px;flex:1;border-radius:4px;border:1px solid rgba(255,255,255,.06)}
+.tsample{font-size:19px;line-height:1.2;color:var(--ink);border-top:1px solid #2a3240;padding-top:8px;margin-top:2px}
+.tsample .tiny{display:block;font-size:10.5px;color:var(--dim);margin-top:5px;letter-spacing:.02em}
+textarea{width:100%;min-height:110px;background:#0c1016;border:1px solid var(--line);border-radius:10px;color:var(--ink);
+  padding:14px;font-family:var(--sans);font-size:15px;line-height:1.5;resize:vertical}
+textarea:focus,.opt:focus-visible{outline:none;border-color:var(--gold)}
+.nav{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:22px}
+button{font-family:var(--sans);font-size:14.5px;border-radius:9px;padding:11px 20px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--ink);cursor:pointer;transition:.15s}
+button:hover{border-color:#42506a}
+button.primary{background:var(--gold);border-color:var(--gold);color:#12161b;font-weight:650}
+button.primary:hover{filter:brightness(1.06)}
+button.ghost{background:transparent}
+button:disabled{opacity:.35;cursor:not-allowed}
+.summary{white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;line-height:1.62;background:#0a0d12;border:1px solid var(--line);
+  border-radius:10px;padding:18px;max-height:46vh;overflow:auto;color:#cfd8e6}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.done{display:none}
+.dot{width:7px;height:7px;border-radius:50%;background:#2a3341;display:inline-block;margin-right:5px}
+.dot.on{background:var(--gold)}
+.foot{margin-top:30px;color:#5f6a7b;font-size:11.5px;font-family:var(--mono);letter-spacing:.06em;line-height:1.7}
+kbd{font-family:var(--mono);font-size:10.5px;border:1px solid #333c4b;border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:#9aa5b5}
+@media (max-width:560px){.card{padding:20px 16px}.nav{flex-direction:column-reverse}.nav button{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kick">Test de montaje · 12 preguntas · 3 min</div>
+      <h1>CEUTA, <em>EL EXPEDIENTE</em><br>cómo lo monto, en 2D</h1>
+      <div class="sub">Nada de fotos ni maquetas: todo dibujado en código, plano, con capas, tipografía y animación vectorial. Este test define el aspecto y el ritmo antes de escribir una línea del render.</div>
+    </div>
+    <div style="text-align:right">
+      <div class="kick" id="stepLabel">PREGUNTA 1 / 12</div>
+      <div style="font-family:var(--mono);font-size:11px;color:#5f6a7b;margin-top:6px" id="answered">0 respondidas</div>
+    </div>
+  </header>
+
+  <div class="bar"><i id="prog"></i></div>
+  <div class="meta"><span>se guarda solo en este navegador</span><span id="dots"></span></div>
+
+  <div id="stage"></div>
+
+  <div class="foot">
+    Atajos: <kbd>1</kbd>–<kbd>5</kbd> elige opción · <kbd>→</kbd> siguiente · <kbd>←</kbd> atrás.
+    Al final: «Copiar brief» y me lo pegas en el chat.
+  </div>
+</div>
+
+<script>
+const QS = [
+{
+  id:"pieza", q:"¿Qué pieza quieres exactamente?",
+  hint:"De esto depende todo lo demás: si es un corto, no lleva capítulos; si es largo, sí.",
+  type:"choice", grid:"two",
+  opts:[
+    {v:"2-3", t:"Corto de 2–3 minutos", d:"Una sola idea, sin capítulos. Se ve entero sin esfuerzo. Es el formato que mejor funciona en redes.", rec:true},
+    {v:"5-6", t:"Pieza de 5–6 minutos", d:"Tres actos: el hecho, la teoría, los números. Sin capítulos numerados."},
+    {v:"8-10", t:"Documental de 8–10 minutos", d:"Diez capítulos cortos, como el guion que ya aprobaste."},
+    {v:"45-60", t:"Teaser de 45–60 segundos", d:"Solo el gancho: la valla, la cifra, la pregunta. Para abrir boca."}
+  ]
+},
+{
+  id:"estilo", q:"¿Con qué familia visual lo dibujo?",
+  hint:"Las cinco se hacen en código, sin una sola foto. Mira la miniatura: eso es literalmente el fotograma que saldría.",
+  type:"choice", grid:"five",
+  opts:[
+    {v:"suizo", t:"Grafismo suizo", d:"Retícula, tipografía enorme, planos de color. Frío y muy legible. Cuenta datos sin adornos.", rec:true,
+     svg:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#101419"/><rect x="0" y="0" width="52" height="100" fill="#e2b05c"/><rect x="60" y="14" width="84" height="8" fill="#eef2f8"/><rect x="60" y="30" width="62" height="8" fill="#eef2f8"/><rect x="60" y="46" width="40" height="4" fill="#6d7787"/><rect x="60" y="60" width="78" height="2" fill="#3a4352"/><rect x="60" y="68" width="66" height="2" fill="#3a4352"/><circle cx="120" cy="82" r="10" fill="none" stroke="#e2766c" stroke-width="2"/></svg>`},
+    {v:"collage", t:"Papel recortado", d:"Tinta, periódico, tramas y bordes rasgados. Tiene la textura de un expediente de hemeroteca.", 
+     svg:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#e8e1d2"/><rect x="8" y="10" width="70" height="46" fill="#cfc6b3" transform="rotate(-3 43 33)"/><rect x="14" y="18" width="58" height="3" fill="#5c5344"/><rect x="14" y="26" width="48" height="3" fill="#5c5344"/><rect x="14" y="34" width="54" height="3" fill="#5c5344"/><rect x="14" y="42" width="30" height="3" fill="#8d8371"/><path d="M86 22 L150 12 L154 44 L90 54 Z" fill="#1c1a17"/><path d="M92 62 h56 v30 h-56 z" fill="#b8442f"/><rect x="8" y="66" width="66" height="4" fill="#1c1a17"/><rect x="8" y="76" width="52" height="4" fill="#1c1a17"/></svg>`},
+    {v:"comic", t:"Cómic de tinta", d:"Viñetas, tramado y bocadillos. Convierte el relato en una página: quien lee, entiende el mecanismo.",
+     svg:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#f2ede1"/><rect x="4" y="4" width="72" height="44" fill="none" stroke="#15140f" stroke-width="2.5"/><rect x="84" y="4" width="72" height="44" fill="none" stroke="#15140f" stroke-width="2.5"/><rect x="4" y="52" width="152" height="44" fill="none" stroke="#15140f" stroke-width="2.5"/><path d="M10 44 L40 26 L58 40" fill="none" stroke="#15140f" stroke-width="2"/><circle cx="120" cy="26" r="12" fill="none" stroke="#15140f" stroke-width="2"/><path d="M104 22 h32 M104 32 h26" stroke="#15140f" stroke-width="6" opacity=".18"/><path d="M14 88 h20 M40 88 h34 M80 88 h46" stroke="#15140f" stroke-width="5" opacity=".7"/></svg>`},
+    {v:"tecnico", t:"Plano técnico", d:"Líneas finas, cotas, anotaciones y azul de delineante. Explica la geografía como un plano de obra.",
+     svg:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0c1a2a"/><g stroke="#3f6f96" stroke-width="1"><path d="M0 70 H160 M0 40 H160 M40 0 V100 M90 0 V100"/></g><path d="M10 66 L44 56 L70 62 L96 50 L128 58 L150 52" fill="none" stroke="#dce9f2" stroke-width="2"/><path d="M12 22 h50" stroke="#e2b05c" stroke-width="1.5"/><path d="M12 18 v8 M62 18 v8" stroke="#e2b05c" stroke-width="1.5"/><text x="26" y="16" fill="#e2b05c" font-size="8" font-family="monospace">8 KM</text><circle cx="120" cy="80" r="8" fill="none" stroke="#e2b05c" stroke-width="1.2"/><path d="M120 88 v8" stroke="#3f6f96"/></svg>`},
+    {v:"atlas", t:"Atlas vectorial", d:"Mapa dibujado con curvas limpias, puntos y rutas que se trazan. Mar y tierra planos, sin textura.",
+     svg:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0d2733"/><path d="M0 30 C30 24 44 40 60 44 C80 50 96 40 116 46 C134 52 148 44 160 48 L160 100 L0 100 Z" fill="#cbbf9e"/><path d="M8 26 C28 20 44 36 60 40" fill="none" stroke="#4fbfb0" stroke-width="1.1" stroke-dasharray="3 3"/><circle cx="70" cy="56" r="3" fill="#b8442f"/><circle cx="104" cy="62" r="3" fill="#b8442f"/><path d="M70 56 L104 62" stroke="#e2b05c" stroke-width="1.2"/><text x="8" y="94" fill="#0d2733" font-size="7" font-family="monospace">CEUTA</text></svg>`}
+  ]
+},
+{
+  id:"paleta", q:"Paleta de color",
+  hint:"El color decide el tono moral del documental. Cuatro combinaciones cerradas; luego no se toca.",
+  type:"choice", grid:"two",
+  opts:[
+    {v:"noche", t:"Noche y hueso", d:"Azul casi negro, hueso, un solo acento dorado y rojo para lo probado.", rec:true,
+     sw:["#0b1219","#1d2a36","#e9e4d6","#e2b05c","#b8442f"]},
+    {v:"papel", t:"Papel y tinta", d:"Hueso de periódico, tinta negra, ocre. Sensación de archivo.", 
+     sw:["#e8e1d2","#1c1a17","#8d8371","#b8442f","#3f5b6b"]},
+    {v:"plano", t:"Color plano saturado", d:"Cinco colores muy planos, tipo cartel. Muy visible en móvil.",
+     sw:["#111318","#f2f5f8","#2f6fd0","#e2b05c","#e2766c"]},
+    {v:"bn", t:"Blanco y negro duro", d:"Solo negro, blanco y un rojo de señal. Lo más periodístico.",
+     sw:["#0a0a0b","#f4f4f2","#8a8a86","#c8402c","#3a3a3c"]}
+  ]
+},
+{
+  id:"tipo", q:"Tipografía",
+  hint:"Se elige por familia, no por fuente concreta: así no dependo de descargas que fallen.",
+  type:"choice", grid:"two",
+  opts:[
+    {v:"cond", t:"Condensada de periódico", d:"Titulares estrechos y altos, caja alta. Tono de cabecera.", rec:true,
+     fonts:"var(--cond)", fam:"cond"},
+    {v:"geo", t:"Sans geométrica", d:"Neutra y contemporánea. Es la que usan los gráficos de datos.", fam:"geo"},
+    {v:"serif", t:"Serif editorial", d:"Con remates, aire de revista y de informe oficial.", fam:"serif"},
+    {v:"mono", t:"Monoespaciada técnica", d:"Como una ficha policial o un listado de expediente.", fam:"mono"}
+  ]
+},
+{
+  id:"voz", q:"¿Quién habla?",
+  hint:"La voz manda el ritmo: con narración, los planos se ajustan a la frase.",
+  type:"choice", grid:"two",
+  opts:[
+    {v:"narrador", t:"Narrador neutro", d:"Una voz, sin personaje. La que ya usaste en v3 y aprobaste.", rec:true},
+    {v:"yo", t:"Tu propia voz", d:"Primera persona: «esto es lo que encontré». Más cercano, más discutible."},
+    {v:"dos", t:"Dos voces en tensión", d:"Una dice la versión oficial, otra la alternativa. Se contradicen a propósito."},
+    {v:"sinvoz", t:"Sin voz: solo rótulos", d:"Todo escrito, con música. Muy moderno, pero exige leer."}
+  ]
+},
+{
+  id:"musica", q:"Sonido y música",
+  hint:"No hace falta licencia: se puede sintetizar o usar bancos libres.",
+  type:"choice", grid:"two",
+  opts:[
+    {v:"pulso", t:"Pulso electrónico mínimo", d:"Un bombo, un arpegio, mucho silencio. Tensión sin épica.", rec:true},
+    {v:"percu", t:"Percusión tensa", d:"Tambores graves que suben. Para el capítulo del día 30."},
+    {v:"mar", t:"Ambiente de mar y drones", d:"Oleaje, viento, notas largas. Más contemplativo."},
+    {v:"piano", t:"Piano solo", d:"Sobrio, casi triste. Funciona en el cierre."}
+  ]
+},
+{
+  id:"ritmo", q:"Ritmo de montaje",
+  hint:"Con 9 minutos no se puede cortar cada dos segundos; con 2 minutos, casi sí.",
+  type:"choice", grid:"three",
+  opts:[
+    {v:"rapido", t:"Rápido y seco", d:"Planos de 2–4 s, corte directo, muy poca transición."},
+    {v:"medio", t:"Medio", d:"Planos de 5–8 s. Deja leer una cifra y entenderla.", rec:true},
+    {v:"lento", t:"Lento y contemplativo", d:"Planos de 10–14 s, movimientos largos de cámara."}
+  ]
+},
+{
+  id:"datos", q:"¿Cómo se cuentan los números?",
+  hint:"Puedes marcar varias: elige las que quieras ver, no una sola.",
+  type:"multi", grid:"two",
+  opts:[
+    {v:"cifras", t:"Cifras que cuentan", d:"Un número que sube hasta su valor, solo en pantalla.", rec:true},
+    {v:"barras", t:"Barras que crecen", d:"Comparaciones limpias: escaños, votos, entradas.", rec:true},
+    {v:"puntos", t:"Mapa de puntos", d:"Cada punto es mil personas. Se ve el volumen sin dibujar a nadie.", rec:true},
+    {v:"linea", t:"Líneas de tiempo", d:"Cronología que se dibuja sola, de julio a noviembre."},
+    {v:"diagrama", t:"Diagrama de mecanismo", d:"Flechas y cajas: quién presiona a quién. Para la teoría."}
+  ]
+},
+{
+  id:"hipotesis", q:"Cómo marco lo que no está probado",
+  hint:"Esto es lo que separa un documental de un bulo. Elige el método.",
+  type:"choice", grid:"three",
+  opts:[
+    {v:"sello", t:"Sello grande en pantalla", d:"Un tampón «NO PROBADO» cruza el plano. Imposible de confundir.", rec:true},
+    {v:"color", t:"Código de color", d:"Verde probado, ámbar plausible, rojo descartado. Sin palabras."},
+    {v:"nota", t:"Nota al pie pequeña", d:"Solo un texto fino abajo. Más elegante, menos claro."}
+  ]
+},
+{
+  id:"personas", q:"¿Aparece gente?",
+  hint:"Regla que ya acordamos: nada de personas reales identificables, ni víctimas, ni menores.",
+  type:"choice", grid:"three",
+  opts:[
+    {v:"siluetas", t:"Siluetas y masas", d:"Manchas de color y siluetas sin rasgos: se cuenta el volumen, no las caras.", rec:true},
+    {v:"oficios", t:"Figuras por oficio", d:"Un guardia, un funcionario, un marinero: arquetipos dibujados, sin rostro."},
+    {v:"nadie", t:"Nadie: solo objetos y mapas", d:"Valla, mar, papeles, puertas. Cero figuras humanas."}
+  ]
+},
+{
+  id:"apertura", q:"Arranque y cierre",
+  hint:"Los primeros 8 segundos deciden si te ven el resto.",
+  type:"choice", grid:"two",
+  opts:[
+    {v:"dato", t:"Arranque en frío con un dato", d:"«Entre 70.000 y 80.000 personas en 48 horas.» Y luego el título.", rec:true},
+    {v:"imagen", t:"Arranque con una imagen fija", d:"Un plano dibujado, sin voz, con sonido de mar. Luego entra la narración."},
+    {v:"pregunta", t:"Arranque con la pregunta", d:"«¿Se abrió la valla sola?» Y a partir de ahí, el expediente."},
+    {v:"cierre-cta", t:"Cierre con llamada directa", d:"«¿En qué me equivoco? Dímelo.» Sin épica ni créditos largos."}
+  ]
+},
+{
+  id:"estilizacion", q:"¿Cuánto se puede estilizar?",
+  hint:"El mismo guion puede parecer un informativo o una película. Esto fija la raya.",
+  type:"choice", grid:"two",
+  opts:[
+    {v:"periodistico", t:"Periodístico, seco", d:"Cero adornos que no informen. Si un plano no dice nada, se cae.", rec:true},
+    {v:"cine", t:"Cinemático, con más diseño", d:"Transiciones trabajadas, tipografía en movimiento, momentos de respiro."}
+  ]
+},
+{
+  id:"no", q:"¿Qué NO quieres ver? (y qué sí, si te falta algo)",
+  hint:"Sé bruto aquí: es la parte que más me ahorra. Ejemplos: «nada de mapas 3D», «cero música épica», «no quiero capítulos».",
+  type:"text"
+}
+];
+
+const store = JSON.parse(localStorage.getItem("ceuta-test-v1") || "{}");
+let i = 0;
+const stage = document.getElementById("stage");
+const prog = document.getElementById("prog");
+const stepLabel = document.getElementById("stepLabel");
+const answeredEl = document.getElementById("answered");
+const dots = document.getElementById("dots");
+dots.innerHTML = QS.map((_, n)=>`<span class="dot" id="d${n}"></span>`).join("");
+
+function isAnswered(q){
+  const a = store[q.id];
+  return q.type === "multi" ? Array.isArray(a) && a.length > 0 : !!(a && String(a).trim());
+}
+
+function refreshMeta(){
+  prog.style.width = ((i) / QS.length * 100) + "%";
+  stepLabel.textContent = i < QS.length ? `PREGUNTA ${i+1} / ${QS.length}` : "RESUMEN";
+  const n = QS.filter(isAnswered).length;
+  answeredEl.textContent = `${n} respondidas`;
+  QS.forEach((q, k)=>{
+    const d = document.getElementById("d"+k);
+    d.className = "dot" + (isAnswered(q) ? " on" : "");
+  });
+}
+
+const FONTS = {
+  cond:{css:'"Haettenschweiler","Arial Narrow",Impact,sans-serif', txt:"LA VALLA", sub:"9.203.551 votos · 32,53 %", size:"26px", ls:"0"},
+  geo:{css:'"Helvetica Neue",Inter,system-ui,sans-serif', txt:"La valla", sub:"9.203.551 votos · 32,53 %", size:"21px", ls:"-.01em"},
+  serif:{css:'Georgia,"Times New Roman",serif', txt:"La valla", sub:"9.203.551 votos · 32,53 %", size:"21px", ls:"0"},
+  mono:{css:'ui-monospace,Menlo,Consolas,monospace', txt:"EXP-2026/814", sub:"9.203.551 votos · 32,53 %", size:"17px", ls:".04em"}
+};
+
+function render(){
+  if (i >= QS.length) return renderSummary();
+  const q = QS[i];
+  stage.innerHTML = `
+    <div class="card">
+      <div class="qnum">${String(i+1).padStart(2,"0")} — ${q.type === "text" ? "ABIERTA" : q.type === "multi" ? "MULTIRRESPUESTA" : "UNA RESPUESTA"}</div>
+      <div class="q">${q.q}</div>
+      <div class="hint">${q.hint}</div>
+      <div id="body"></div>
+      <div class="nav">
+        <button class="ghost" id="back" ${i===0?"disabled":""}>← Atrás</button>
+        <div class="row" style="margin:0">
+          <button class="ghost" id="skip">Saltar</button>
+          <button class="primary" id="next">${i === QS.length-1 ? "Ver resumen" : "Siguiente →"}</button>
+        </div>
+      </div>
+    </div>`;
+  const body = document.getElementById("body");
+
+  if (q.type === "text"){
+    body.innerHTML = `<textarea id="ta" placeholder="Nada de maquetas 3D. Sin música épica. Sí quiero que salga el mapa de puntos…">${store[q.id]||""}</textarea>`;
+    const ta = document.getElementById("ta");
+    ta.addEventListener("input", ()=>{ store[q.id] = ta.value; save(); refreshMeta(); });
+  } else {
+    const grid = document.createElement("div");
+    grid.className = "opts " + (q.grid || "two");
+    q.opts.forEach((o, n)=>{
+      const el = document.createElement("button");
+      el.className = "opt";
+      el.type = "button";
+      const selected = q.type === "multi" ? (store[q.id]||[]).includes(o.v) : store[q.id] === o.v;
+      if (selected) el.classList.add("sel");
+      let extra = "";
+      if (o.svg) extra += `<div class="pv">${o.svg}</div>`;
+      if (o.sw) extra += `<div class="sw">${o.sw.map(c=>`<i style="background:${c}"></i>`).join("")}</div>`;
+      if (o.fam){
+        const f = FONTS[o.fam];
+        extra += `<div class="tsample" style="font-family:${f.css};font-size:${f.size};letter-spacing:${f.ls}">${f.txt}<span class="tiny" style="font-family:${FONTS.mono.css}">${f.sub}</span></div>`;
+      }
+      el.innerHTML = `<span class="k">${n+1}</span>${extra}
+        <b>${o.t}${o.rec?'<span class="rec">REC</span>':''}</b><span>${o.d}</span>`;
+      el.addEventListener("click", ()=>{
+        if (q.type === "multi"){
+          let arr = store[q.id] || [];
+          arr = arr.includes(o.v) ? arr.filter(x=>x!==o.v) : arr.concat(o.v);
+          store[q.id] = arr;
+        } else {
+          store[q.id] = o.v;
+          save(); refreshMeta();
+          setTimeout(()=>{ if (i < QS.length-1) { i++; render(); } else { i++; render(); } }, 130);
+          return;
+        }
+        save(); refreshMeta();
+        el.classList.toggle("sel");
+      });
+      grid.appendChild(el);
+    });
+    body.appendChild(grid);
+  }
+
+  document.getElementById("back").onclick = ()=>{ if(i>0){i--;render();} };
+  document.getElementById("skip").onclick = ()=>{ i++; render(); };
+  document.getElementById("next").onclick = ()=>{ i++; render(); };
+  refreshMeta();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function save(){ localStorage.setItem("ceuta-test-v1", JSON.stringify(store)); }
+
+const NAMES = {};
+function label(q){
+  const a = store[q.id];
+  if (q.type === "multi") {
+    if (!Array.isArray(a) || !a.length) return "sin decidir";
+    return a.map(v=>q.opts.find(o=>o.v===v)?.t || v).join(" + ");
+  }
+  if (q.type === "text") return a && a.trim() ? a.trim() : "nada";
+  const o = q.opts.find(o=>o.v===a);
+  return o ? o.t : "sin decidir";
+}
+
+function brief(){
+  const L = [];
+  L.push("BRIEF DE MONTAJE — CEUTA, EL EXPEDIENTE (v5, 2D en código)");
+  L.push("");
+  QS.forEach((q, n)=>{
+    L.push(`${String(n+1).padStart(2,"0")}. ${q.q}`);
+    L.push(`    → ${label(q)}`);
+  });
+  L.push("");
+  L.push("Reglas fijas: sin personas identificables · sin víctimas ni menores ·");
+  L.push("toda hipótesis etiquetada · toda cifra con fuente en pantalla.");
+  return L.join("\n");
+}
+
+function renderSummary(){
+  prog.style.width = "100%";
+  const b = brief();
+  stage.innerHTML = `
+    <div class="card">
+      <div class="qnum">RESUMEN · ESTO ES LO QUE VOY A MONTAR</div>
+      <div class="q">Tu brief</div>
+      <div class="hint">Cópialo y pégamelo en el chat. Si algo no cuadra, vuelve atrás: se puede cambiar cualquier respuesta.</div>
+      <div class="summary" id="sum"></div>
+      <div class="row">
+        <button class="primary" id="copy">Copiar brief</button>
+        <button id="dl">Descargar .txt</button>
+        <button class="ghost" id="again">Empezar de nuevo</button>
+      </div>
+      <div class="nav"><button class="ghost" id="back">← Atrás</button><span></span></div>
+    </div>`;
+  const sum = document.getElementById("sum");
+  sum.textContent = b;
+  document.getElementById("copy").onclick = async (e)=>{
+    try { await navigator.clipboard.writeText(b); e.target.textContent = "✓ Copiado"; }
+    catch(_) {
+      const t = document.createElement("textarea"); t.value = b; document.body.appendChild(t);
+      t.select(); document.execCommand("copy"); t.remove(); e.target.textContent = "✓ Copiado";
+    }
+    setTimeout(()=>{ e.target.textContent = "Copiar brief"; }, 2000);
+  };
+  document.getElementById("dl").onclick = ()=>{
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([b], {type:"text/plain;charset=utf-8"}));
+    a.download = "brief-ceuta-v5.txt"; a.click();
+  };
+  document.getElementById("again").onclick = ()=>{
+    if (!confirm("¿Borrar todas las respuestas?")) return;
+    localStorage.removeItem("ceuta-test-v1");
+    for (const k in store) delete store[k];
+    i = 0; render();
+  };
+  document.getElementById("back").onclick = ()=>{ i = QS.length-1; render(); };
+  stepLabel.textContent = "RESUMEN";
+  refreshMeta();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+document.addEventListener("keydown", (e)=>{
+  if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+  if (i >= QS.length) return;
+  const q = QS[i];
+  if (e.key === "ArrowRight") { i++; render(); }
+  else if (e.key === "ArrowLeft") { if(i>0){i--;render();} }
+  else if (/^[1-9]$/.test(e.key) && q.type !== "text"){
+    const idx = parseInt(e.key,10)-1;
+    if (q.opts[idx]) {
+      const btns = document.querySelectorAll(".opt");
+      if (btns[idx]) btns[idx].click();
+    }
+  }
+});
+
+render();
+</script>
+</body>
+</html>

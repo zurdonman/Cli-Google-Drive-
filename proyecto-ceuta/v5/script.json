@@ -1,0 +1,142 @@
+{
+ "title": "CEUTA · EL DÍA QUE LA VALLA NO ESTABA",
+ "dur_hint": 180,
+ "lang": "es-ES",
+ "credits": "Guion y datos: FACTS.md del expediente v3 · Tipografía Archivo (OFL) · Sin imágenes de terceros: todo dibujado en código.",
+ "lines": [
+  {
+   "id": "a1",
+   "act": "A",
+   "t": 0.6,
+   "text": "Entre setenta y ocho y ochenta mil personas cruzaron a nado en cuarenta y ocho horas. La ciudad tiene ochenta y tres mil habitantes.",
+   "kicker": "30 Y 31 DE JULIO DE 2026",
+   "big": "80.000",
+   "small": "en 48 horas",
+   "counter": 80000,
+   "cfmt": "{:,}",
+   "src": "Interior · Presidencia de la Ciudad · Senado, 30 sep 2026"
+  },
+  {
+   "id": "a2",
+   "act": "A",
+   "t": 12.4,
+   "text": "Un solo dato para entender por qué pudo pasar: Ceuta mide diecinueve kilómetros cuadrados y su frontera terrestre son ocho kilómetros. Todo lo demás es mar.",
+   "kicker": "LA GEOGRAFÍA",
+   "big": "19",
+   "small": "km² · 8 km de valla",
+   "counter": 19,
+   "cfmt": "{:d}",
+   "src": "INE · Delegación del Gobierno de Ceuta"
+  },
+  {
+   "id": "a3",
+   "act": "A",
+   "t": 24.6,
+   "text": "Y una regla: el artículo sexto del Tratado de Washington no cubre Ceuta ni Melilla. Si alguien ataca la ciudad, la OTAN no tiene por qué responder.",
+   "kicker": "LA REGLA QUE NADIE CITA",
+   "big": "ART. 6",
+   "small": "fuera de cobertura",
+   "counter": 6,
+   "cfmt": "{:d}",
+   "src": "Tratado de Washington, art. 6 · análisis de prensa, 2026"
+  },
+  {
+   "id": "b1",
+   "act": "B",
+   "t": 37.0,
+   "text": "Ocho de julio: el Supremo publica la sentencia ochocientos catorce. La devolución en caliente solo vale si la persona ha saltado una valla. Nadando, no.",
+   "kicker": "EL DETONANTE · 8 JUL",
+   "big": "814/2026",
+   "small": "STS",
+   "counter": 814,
+   "cfmt": "{:d}",
+   "src": "STS 814/2026, Sala Cuarta, 8 jul 2026"
+  },
+  {
+   "id": "b2",
+   "act": "B",
+   "t": 50.0,
+   "text": "La Guardia Civil avisó por escrito al Ministerio del Interior de que eso podía generar un efecto llamada. Veintidós días después, la valla dejó de estar vigilada al otro lado.",
+   "kicker": "EL AVISO",
+   "big": "22",
+   "small": "días entre el aviso y la marea",
+   "counter": 22,
+   "cfmt": "{:d}",
+   "src": "Nota de despacho de la Guardia Civil, desclasificada en septiembre de 2026"
+  },
+  {
+   "id": "b3",
+   "act": "B",
+   "t": 63.0,
+   "text": "En redes circuló otra versión: que España acababa de abrir la frontera. No era el fallo. Era un sobre. Y ese sobre también empujó.",
+   "kicker": "EL BULO",
+   "big": "ABIERTA",
+   "small": "lo que decían las redes",
+   "counter": 0,
+   "cfmt": "{:d}",
+   "stamp": "FALSO",
+   "src": "Portavoces del Gobierno y del PP en el Senado, 30 sep 2026"
+  },
+  {
+   "id": "c1",
+   "act": "C",
+   "t": 75.5,
+   "text": "Al cierre del viernes, treinta y siete mil quinientas personas habían vuelto a Marruecos. Los cuerpos recuperados: treinta y cuatro. Las muertes que cuentan otros recuentos: ochenta y ocho.",
+   "kicker": "LAS CIFRAS QUE NO CUADRAN",
+   "big": "34 / 88",
+   "small": "cuerpos recuperados / muertes atribuidas",
+   "counter": 34,
+   "cfmt": "{:d}",
+   "src": "EFE y fuentes policiales, 31 jul 2026 · recuentos posteriores"
+  },
+  {
+   "id": "c2",
+   "act": "C",
+   "t": 89.0,
+   "text": "El CNI no encontró mano marroquí. La Policía identificó a dieciocho funcionarios de Rabat que estaban allí. Las dos cosas pueden ser verdad a la vez.",
+   "kicker": "DOS INFORMES",
+   "big": "18",
+   "small": "funcionarios identificados",
+   "counter": 18,
+   "cfmt": "{:d}",
+   "src": "Informe del CNI, 11 nov 2026 · informe de la Policía Nacional, 13 nov 2026"
+  },
+  {
+   "id": "d1",
+   "act": "D",
+   "t": 102.0,
+   "text": "La hipótesis que circula: Marruecos lo hizo para Israel, o con Israel, para castigar a un Gobierno que reconoció Palestina y retiró a su embajadora. Se cuenta entera. Y se marca.",
+   "kicker": "LA TEORÍA",
+   "big": "?",
+   "small": "sin prueba documental",
+   "counter": 0,
+   "cfmt": "{:d}",
+   "stamp": "NO PROBADO",
+   "src": "Circula en redes desde agosto de 2026 · El Mundo, 6 ago 2026"
+  },
+  {
+   "id": "d2",
+   "act": "D",
+   "t": 116.0,
+   "text": "Los indicios existen: cuatrocientos treinta millones en el sistema israelí Barak MX, dos satélites adjudicados, y el dieciséis de septiembre Israel y Marruecos abren embajadas en Nueva York.",
+   "kicker": "LO QUE SÍ ESTÁ DOCUMENTADO",
+   "big": "430 M€",
+   "small": "Barak MX · 2 Ofek 13",
+   "counter": 430,
+   "cfmt": "{:d}",
+   "src": "El País, 17 sep 2026 · acuerdo Israel-Marruecos, 16-17 sep 2026"
+  },
+  {
+   "id": "d3",
+   "act": "D",
+   "t": 130.0,
+   "text": "Pero un contrato no es una orden, y una coincidencia no es una prueba. Esto es lo incómodo: no hace falta que nadie lo ordenara para que el resultado le convenga a varios a la vez.",
+   "kicker": "LA RAYA",
+   "big": "C",
+   "small": "nota de la hipótesis israelí",
+   "counter": 0,
+   "cfmt": "{:d}",
+   "src": "Síntesis del expediente · seis hipótesis con nota (A–D)"
+  }
+ ]
+}
