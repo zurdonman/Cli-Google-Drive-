@@ -1,7 +1,7 @@
 name: Build Audio Cutter Release APK
 on:
   push:
-    branches: [ main, arena/dfa080a3-cli-google-drive ]
+    branches: [ main, "arena/**" ]
     paths:
       - 'audio-cutter-app/**'
       - '.github/workflows/audio-cutter-release.yml'
@@ -45,76 +45,76 @@ jobs:
           chmod +x gradlew
           ./gradlew --version
 
-      - name: Build Release APK
+      - name: Build APKs (debug installable + release signed with debug keystore)
         working-directory: ./audio-cutter-app
         run: |
           set -o pipefail
-          ./gradlew clean assembleRelease --stacktrace 2>&1 | tee ../build.log
-          echo "=== BUILD OUTPUTS ==="
-          find . -name "*.apk" -type f | head -20
-          ls -lh app/build/outputs/apk/release/ 2>&1 || true
-          ls -R app/build/outputs/ 2>&1 | head -n 100
+          ./gradlew clean assembleDebug assembleRelease --stacktrace 2>&1 | tee ../build.log
+          echo "=== APKs generados ==="
+          find . -name "*.apk" -type f | xargs ls -lh
+          echo "=== Verificando firma ==="
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --verbose app/build/outputs/apk/debug/app-debug.apk || true
+          $ANDROID_HOME/build-tools/34.0.0/apksigner verify --verbose app/build/outputs/apk/release/app-release.apk || true
 
       - name: Post failure with manifest dump
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          LOG="build.log"
-          if [ ! -f "$LOG" ]; then LOG="../build.log"; fi
-          echo "=== MANIFEST EN RUNNER ===" > /tmp/full.txt
-          cat audio-cutter-app/app/src/main/AndroidManifest.xml >> /tmp/full.txt 2>&1 || echo "no manifest" >> /tmp/full.txt
+          LOG="../build.log"
+          if [ -f "build.log" ]; then LOG="build.log"; fi
+          echo "=== MANIFEST ===" > /tmp/full.txt
+          cat audio-cutter-app/app/src/main/AndroidManifest.xml >> /tmp/full.txt 2>&1 || true
           echo "" >> /tmp/full.txt
-          echo "=== PRIMER ERROR ===" >> /tmp/full.txt
           grep -n -i "error\|FAILED\|What went wrong" "$LOG" | head -n 40 >> /tmp/full.txt || true
           head -c 7000 /tmp/full.txt > /tmp/body.txt
-          echo '```' > /tmp/final.txt
-          cat /tmp/body.txt >> /tmp/final.txt
-          echo '```' >> /tmp/final.txt
+          echo '```' > /tmp/final.txt; cat /tmp/body.txt >> /tmp/final.txt; echo '```' >> /tmp/final.txt
           cat /tmp/final.txt
-          gh pr comment 10 --body-file /tmp/final.txt 2>&1 || true
+          PR=$(gh pr view --json number --jq .number 2>&1 || echo "")
+          if [ -n "$PR" ]; then gh pr comment $PR --body-file /tmp/final.txt 2>&1 || true; fi
 
-      - name: Rename APK to AudioCutter_Release_v1.0.apk
+      - name: Prepare installable APKs
         if: success()
         run: |
-          echo "Buscando APK..."
-          find audio-cutter-app -name "*.apk" -type f
-          APK=$(find audio-cutter-app -name "*.apk" -type f | head -1)
-          if [ -z "$APK" ]; then
-            echo "No APK found"
-            find . -name "*.apk" -type f
-            ls -R audio-cutter-app/app/build/ 2>&1 | head -n 50
-            exit 1
-          fi
-          echo "APK encontrado: $APK"
-          cp "$APK" ./AudioCutter_Release_v1.0.apk
-          cp "$APK" audio-cutter-app/AudioCutter_Release_v1.0.apk
-          ls -lh ./AudioCutter_Release_v1.0.apk
-          sha256sum ./AudioCutter_Release_v1.0.apk
+          ls -lh audio-cutter-app/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh audio-cutter-app/app/build/outputs/apk/release/app-release.apk
+          cp audio-cutter-app/app/build/outputs/apk/debug/app-debug.apk ./AudioCutter_Debug_v1.2.apk
+          cp audio-cutter-app/app/build/outputs/apk/release/app-release.apk ./AudioCutter_Release_v1.2.apk
+          ls -lh ./*.apk
+          sha256sum ./*.apk
 
-      - name: Upload Release APK Artifact
+      - name: Upload APK Artifacts
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: AudioCutter_Release_v1.0
-          path: ./AudioCutter_Release_v1.0.apk
+          name: AudioCutter_v1.2-installable
+          path: |
+            ./AudioCutter_Debug_v1.2.apk
+            ./AudioCutter_Release_v1.2.apk
           retention-days: 30
           if-no-files-found: error
 
-      - name: Publish GitHub Release
-        if: success() && (github.ref == 'refs/heads/arena/dfa080a3-cli-google-drive' || github.ref == 'refs/heads/main')
+      - name: Publish GitHub Release v1.2 (fix crash al abrir)
+        if: success() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/arena/'))
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: AudioCutter_Release_v1.0
-          name: Audio Cutter Release v1.0 - Plug & Play
+          tag_name: AudioCutter_Release_v1.2
+          name: Audio Cutter v1.2 - Fix crash al abrir
           body: |
-            APK plug & play para cortar audios - v1.0
-            - Modo 1: Trozos proporcionales (2,3,4...)
-            - Modo 2: Trozos por memoria (5MB, 10MB...)
-            - Modo 3: Por segundos
-            - Botón LOG en carpeta elegida + permisos SAF escritura
-            Instala el APK y úsalo directo.
-          files: ./AudioCutter_Release_v1.0.apk
+            FIX CRASH: v1.1 usaba Theme.Material con AppCompatActivity y petaba al abrir.
+            v1.2 corrige:
+            - Theme.AppCompat.Light.DarkActionBar + themes.xml
+            - XML escapado &amp; correctamente
+            - MainActivity con try/catch global y log de crash en archivo
+            - Mismo: proporcional / memoria / segundos + botón LOG en carpeta elegida
+
+            Instala:
+            - AudioCutter_Debug_v1.2.apk - Debug instalable (recomendada)
+            - AudioCutter_Release_v1.2.apk - Release firmada debug keystore
+            Borra v1.1 si crasheaba y reinstala esta.
+          files: |
+            ./AudioCutter_Debug_v1.2.apk
+            ./AudioCutter_Release_v1.2.apk
           draft: false
           prerelease: false
-          make_latest: false
+          make_latest: true

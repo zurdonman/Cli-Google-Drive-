@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
-import android.os.Environment
 import android.util.Log
 import android.view.View
 import android.widget.*
@@ -24,6 +23,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvAudioPath: TextView
     private lateinit var tvFolderPath: TextView
     private lateinit var tvLogPath: TextView
+    private lateinit var tvCrashLog: TextView
     
     private lateinit var radioGroupMode: RadioGroup
     private lateinit var etProportional: EditText
@@ -34,9 +34,6 @@ class MainActivity : AppCompatActivity() {
     private var audioUri: Uri? = null
     private var folderUri: Uri? = null
     private var logFolderUri: Uri? = null
-    private var audioFilePath: String? = null
-    private var folderPath: String? = null
-    private var logFolderPath: String? = null
     private var audioSize: Long = 0L
     
     private val logLines = mutableListOf<String>()
@@ -47,66 +44,108 @@ class MainActivity : AppCompatActivity() {
     private val REQUEST_PERMISSION = 104
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        btnSelectAudio = findViewById(R.id.btnSelectAudio)
-        btnSelectFolder = findViewById(R.id.btnSelectFolder)
-        btnSelectLogFolder = findViewById(R.id.btnSelectLogFolder)
-        btnCut = findViewById(R.id.btnCut)
-        btnSaveLog = findViewById(R.id.btnSaveLog)
-        tvAudioPath = findViewById(R.id.tvAudioPath)
-        tvFolderPath = findViewById(R.id.tvFolderPath)
-        tvLogPath = findViewById(R.id.tvLogPath)
-        
-        radioGroupMode = findViewById(R.id.radioGroupMode)
-        etProportional = findViewById(R.id.etProportional)
-        etMemory = findViewById(R.id.etMemory)
-        etStartTime = findViewById(R.id.etStartTime)
-        etEndTime = findViewById(R.id.etEndTime)
-
-        val permissions = arrayOf(
-            Manifest.permission.READ_EXTERNAL_STORAGE,
-            Manifest.permission.WRITE_EXTERNAL_STORAGE
-        )
-        if (permissions.any { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }) {
-            ActivityCompat.requestPermissions(this, permissions, REQUEST_PERMISSION)
+        // Captura crashes globales y los guarda en archivo para depuración
+        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            try {
+                val crashMsg = "CRASH en hilo ${thread.name}: ${throwable.message}\n${Log.getStackTraceString(throwable)}"
+                Log.e("AudioCutter", crashMsg)
+                addLog(crashMsg)
+                // Guardar en archivo local siempre accesible
+                try {
+                    val f = File(getExternalFilesDir(null), "crash_${System.currentTimeMillis()}.txt")
+                    FileWriter(f).use { it.write(crashMsg + "\n\nLOGS:\n" + logLines.joinToString("\n")) }
+                } catch (_: Exception) {}
+            } catch (_: Exception) {}
+            // Llamar al handler original para que muestre dialog sistema
+            defaultHandler?.uncaughtException(thread, throwable)
         }
 
-        btnSelectAudio.setOnClickListener {
-            val intent = Intent(Intent.ACTION_GET_CONTENT).apply { type = "audio/*" }
-            startActivityForResult(intent, REQUEST_CODE_AUDIO)
-        }
+        try {
+            super.onCreate(savedInstanceState)
+            setContentView(R.layout.activity_main)
 
-        btnSelectFolder.setOnClickListener {
-            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-            startActivityForResult(intent, REQUEST_CODE_FOLDER)
-        }
+            btnSelectAudio = findViewById(R.id.btnSelectAudio)
+            btnSelectFolder = findViewById(R.id.btnSelectFolder)
+            btnSelectLogFolder = findViewById(R.id.btnSelectLogFolder)
+            btnCut = findViewById(R.id.btnCut)
+            btnSaveLog = findViewById(R.id.btnSaveLog)
+            tvAudioPath = findViewById(R.id.tvAudioPath)
+            tvFolderPath = findViewById(R.id.tvFolderPath)
+            tvLogPath = findViewById(R.id.tvLogPath)
+            tvCrashLog = findViewById(R.id.tvCrashLog)
+            
+            radioGroupMode = findViewById(R.id.radioGroupMode)
+            etProportional = findViewById(R.id.etProportional)
+            etMemory = findViewById(R.id.etMemory)
+            etStartTime = findViewById(R.id.etStartTime)
+            etEndTime = findViewById(R.id.etEndTime)
 
-        btnSelectLogFolder.setOnClickListener {
-            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-            startActivityForResult(intent, REQUEST_CODE_LOG_FOLDER)
-        }
+            // Permisos opcionales - SAF no los necesita, pero pedimos solo si existen
+            try {
+                val permissions = arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+                if (permissions.any { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }) {
+                    ActivityCompat.requestPermissions(this, permissions, REQUEST_PERMISSION)
+                }
+            } catch (e: Exception) { addLog("Permisos ignorados: ${e.message}") }
 
-        btnCut.setOnClickListener { cutAudio() }
-        btnSaveLog.setOnClickListener { saveLogToFolder() }
-        
-        radioGroupMode.setOnCheckedChangeListener { _, checkedId ->
-            etProportional.visibility = View.GONE
-            etMemory.visibility = View.GONE
-            etStartTime.visibility = View.GONE
-            etEndTime.visibility = View.GONE
-            when (checkedId) {
-                R.id.rbProportional -> etProportional.visibility = View.VISIBLE
-                R.id.rbMemory -> etMemory.visibility = View.VISIBLE
-                R.id.rbSeconds -> {
-                    etStartTime.visibility = View.VISIBLE
-                    etEndTime.visibility = View.VISIBLE
+            btnSelectAudio.setOnClickListener {
+                try {
+                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply { type = "audio/*"; addCategory(Intent.CATEGORY_OPENABLE) }
+                    startActivityForResult(Intent.createChooser(intent, "Selecciona audio"), REQUEST_CODE_AUDIO)
+                } catch (e: Exception) { Toast.makeText(this, "Error abrir selector: ${e.message}", Toast.LENGTH_LONG).show(); addLog("Error selector audio: $e") }
+            }
+
+            btnSelectFolder.setOnClickListener {
+                try {
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                    startActivityForResult(intent, REQUEST_CODE_FOLDER)
+                } catch (e: Exception) { Toast.makeText(this, "Error carpetas: ${e.message}", Toast.LENGTH_LONG).show() }
+            }
+
+            btnSelectLogFolder.setOnClickListener {
+                try {
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                    startActivityForResult(intent, REQUEST_CODE_LOG_FOLDER)
+                } catch (e: Exception) { Toast.makeText(this, "Error carpetas log: ${e.message}", Toast.LENGTH_LONG).show() }
+            }
+
+            btnCut.setOnClickListener { cutAudio() }
+            btnSaveLog.setOnClickListener { saveLogToFolder() }
+            
+            radioGroupMode.setOnCheckedChangeListener { _, checkedId ->
+                etProportional.visibility = View.GONE
+                etMemory.visibility = View.GONE
+                etStartTime.visibility = View.GONE
+                etEndTime.visibility = View.GONE
+                when (checkedId) {
+                    R.id.rbProportional -> etProportional.visibility = View.VISIBLE
+                    R.id.rbMemory -> etMemory.visibility = View.VISIBLE
+                    R.id.rbSeconds -> {
+                        etStartTime.visibility = View.VISIBLE
+                        etEndTime.visibility = View.VISIBLE
+                    }
                 }
             }
+            radioGroupMode.check(R.id.rbProportional)
+            addLog("App iniciada OK - onCreate completado sin crash. Android ${android.os.Build.VERSION.SDK_INT}")
+        } catch (e: Throwable) {
+            // Si falla el inflado de layout/theme, mostramos error en vez de cerrar sin mensaje
+            Log.e("AudioCutter", "FATAL onCreate", e)
+            try {
+                // Intentar mostrar layout mínimo de error
+                val tv = TextView(this)
+                tv.text = "Error al iniciar Audio Cutter:\n${e.message}\n\n${Log.getStackTraceString(e).take(2000)}\n\nReinstala la v1.2 y envía captura."
+                tv.setPadding(32,32,32,32)
+                setContentView(tv)
+                Toast.makeText(this, "Crash onCreate: ${e.message}", Toast.LENGTH_LONG).show()
+            } catch (_: Throwable) {}
+            // Guardar crash a archivo
+            try {
+                val f = File(getExternalFilesDir(null), "crash_onCreate_${System.currentTimeMillis()}.txt")
+                FileWriter(f).use { it.write(Log.getStackTraceString(e)) }
+            } catch (_: Exception) {}
         }
-        radioGroupMode.check(R.id.rbProportional)
-        addLog("App iniciada. Permisos solicitados.")
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -115,31 +154,27 @@ class MainActivity : AppCompatActivity() {
             when (requestCode) {
                 REQUEST_CODE_AUDIO -> {
                     audioUri = data?.data
-                    audioFilePath = getPathFromUri(audioUri)
                     try {
                         audioSize = audioUri?.let { contentResolver.openAssetFileDescriptor(it, "r")?.length ?: 0 } ?: 0L
-                    } catch (e: Exception) { audioSize = 0L }
-                    tvAudioPath.text = "Audio: ${audioFilePath ?: audioUri.toString()} (${audioSize / 1024 / 1024} MB)"
-                    addLog("Audio seleccionado: $audioUri path=$audioFilePath size=$audioSize")
+                    } catch (e: Exception) { audioSize = 0L; addLog("size error $e") }
+                    tvAudioPath.text = "Audio: ${audioUri.toString().take(80)} (${audioSize / 1024 / 1024} MB)"
+                    addLog("Audio seleccionado: $audioUri size=$audioSize")
                 }
                 REQUEST_CODE_FOLDER -> {
                     folderUri = data?.data
-                    // Persist permission
                     try {
                         contentResolver.takePersistableUriPermission(folderUri!!, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                     } catch (e: Exception) { addLog("No se pudo persistir permiso carpeta: ${e.message}") }
-                    folderPath = folderUri.toString()
-                    tvFolderPath.text = "Carpeta destino: $folderPath"
-                    addLog("Carpeta destino seleccionada: $folderPath")
+                    tvFolderPath.text = "Carpeta destino: ${folderUri.toString().take(80)}"
+                    addLog("Carpeta destino seleccionada: $folderUri")
                 }
                 REQUEST_CODE_LOG_FOLDER -> {
                     logFolderUri = data?.data
                     try {
                         contentResolver.takePersistableUriPermission(logFolderUri!!, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                     } catch (e: Exception) { addLog("No se pudo persistir permiso log: ${e.message}") }
-                    logFolderPath = logFolderUri.toString()
-                    tvLogPath.text = "Carpeta Log: $logFolderPath"
-                    addLog("Carpeta log seleccionada: $logFolderPath")
+                    tvLogPath.text = "Carpeta Log: ${logFolderUri.toString().take(80)}"
+                    addLog("Carpeta log seleccionada: $logFolderUri")
                 }
             }
         }
@@ -147,12 +182,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun cutAudio() {
         if (audioUri == null) {
-            Toast.makeText(this, "Selecciona un audio primero", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Selecciona un audio primero (botón 1)", Toast.LENGTH_SHORT).show()
             addLog("Error: Falta audio")
             return
         }
         if (folderUri == null) {
-            Toast.makeText(this, "Selecciona carpeta de destino", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Selecciona carpeta de destino (botón 2)", Toast.LENGTH_SHORT).show()
             addLog("Error: Falta carpeta destino")
             return
         }
@@ -162,7 +197,8 @@ class MainActivity : AppCompatActivity() {
         Thread {
             try {
                 val totalSize = audioUri?.let { contentResolver.openAssetFileDescriptor(it, "r")?.length ?: 0 } ?: 0L
-                addLog("Inicio corte: uri=$audioUri totalSize=$totalSize bytes mode=$mode")
+                addLog("Inicio corte: totalSize=$totalSize bytes mode=$mode")
+                if (totalSize <= 0) throw IOException("No se pudo leer tamaño del audio (0 bytes)")
                 
                 when (mode) {
                     R.id.rbProportional -> {
@@ -196,20 +232,19 @@ class MainActivity : AppCompatActivity() {
                         }
                     }
                     R.id.rbSeconds -> {
-                        // Corte simple por bytes proporcional - en produccion usar MediaExtractor
-                        saveChunkByUri(0, totalSize, "corte_segundos.mp3")
-                        addLog("Modo segundos - copiado completo como placeholder")
+                        saveChunkByUri(0, totalSize, "corte_completo.mp3")
+                        addLog("Modo segundos - copiado completo (placeholder, se implementará con MediaExtractor)")
                     }
                 }
                 runOnUiThread {
-                    Toast.makeText(this, "Corte completado! Revisa la carpeta destino.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "¡Corte completado! Revisa la carpeta destino.", Toast.LENGTH_LONG).show()
                 }
                 addLog("Corte completado correctamente")
             } catch (e: Exception) {
                 Log.e("AudioCutter", "Error corte", e)
-                addLog("ERROR corte: ${e.message} - ${e.stackTraceToString().take(500)}")
+                addLog("ERROR corte: ${e.message} - ${Log.getStackTraceString(e).take(600)}")
                 runOnUiThread {
-                    Toast.makeText(this, "Error: ${e.message} - Guarda el log", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Error: ${e.message} - Guarda el log (botón 5)", Toast.LENGTH_LONG).show()
                 }
             }
         }.start()
@@ -217,20 +252,23 @@ class MainActivity : AppCompatActivity() {
 
     private fun saveChunkByUri(start: Long, end: Long, fileName: String) {
         val inputStream = contentResolver.openInputStream(audioUri!!) ?: throw IOException("No se pudo abrir audio")
-        inputStream.skip(start)
-        val docUri = folderUri!!
-        val newFileUri = contentResolver.let {
-            androidx.documentfile.provider.DocumentFile.fromTreeUri(this, docUri)?.createFile("audio/mpeg", fileName)?.uri
-                ?: throw IOException("No se pudo crear archivo en carpeta destino. Verifica permisos de escritura.")
+        // Skipping manual con bucle porque skip() no garantiza todo
+        var toSkip = start
+        while (toSkip > 0) {
+            val skipped = inputStream.skip(toSkip)
+            if (skipped <= 0) break
+            toSkip -= skipped
         }
+        val docUri = folderUri!!
+        val newFileUri = androidx.documentfile.provider.DocumentFile.fromTreeUri(this, docUri)?.createFile("audio/mpeg", fileName)?.uri
+                ?: throw IOException("No se pudo crear archivo en carpeta destino. Verifica permisos de escritura.")
         val outputStream = contentResolver.openOutputStream(newFileUri) ?: throw IOException("No se pudo abrir salida")
         val buffer = ByteArray(8192)
         var bytesRead: Int
         var current = start
-        val limitedInput = inputStream
         while (current < end) {
             val toRead = minOf(buffer.size.toLong(), end - current).toInt()
-            bytesRead = limitedInput.read(buffer, 0, toRead)
+            bytesRead = inputStream.read(buffer, 0, toRead)
             if (bytesRead == -1) break
             outputStream.write(buffer, 0, bytesRead)
             current += bytesRead
@@ -243,6 +281,14 @@ class MainActivity : AppCompatActivity() {
     private fun saveLogToFolder() {
         if (logFolderUri == null) {
             Toast.makeText(this, "Selecciona primero la carpeta para el log (botón 3)", Toast.LENGTH_SHORT).show()
+            // Guardar de emergencia en carpeta privada para que puedas encontrarlo
+            try {
+                val f = File(getExternalFilesDir(null), "audiocutter_log_${System.currentTimeMillis()}.txt")
+                FileWriter(f).use { w -> logLines.forEach { w.write(it + "\n") } }
+                Toast.makeText(this, "Log emergencia guardado en: ${f.absolutePath}", Toast.LENGTH_LONG).show()
+                tvCrashLog.visibility = View.VISIBLE
+                tvCrashLog.text = "Log emergencia: ${f.absolutePath}"
+            } catch (e: Exception) { Toast.makeText(this, "Error log: ${e.message}", Toast.LENGTH_LONG).show() }
             return
         }
         Thread {
@@ -256,7 +302,6 @@ class MainActivity : AppCompatActivity() {
                         logLines.forEach { w.write(it + "\n") }
                     }
                 }
-                // También guardar copia local para depuración
                 try {
                     val localFile = File(getExternalFilesDir(null), logName)
                     FileWriter(localFile).use { w -> logLines.forEach { w.write(it + "\n") } }
@@ -278,9 +323,5 @@ class MainActivity : AppCompatActivity() {
         val ts = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
         logLines.add("[$ts] $msg")
         Log.d("AudioCutter", msg)
-    }
-
-    private fun getPathFromUri(uri: Uri?): String? {
-        return uri?.toString()
     }
 }
