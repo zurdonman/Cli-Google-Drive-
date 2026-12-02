@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los 99 estilos · CEUTA</title>
+<style>
+  :root{
+    --paper:#EAE9E5; --card:#FFFFFF; --ink:#111111; --ink2:#484846;
+    --grey:#969692; --grey2:#C4C4BF; --signal:#C8342A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Archivo","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1520px;margin:0 auto;padding:56px 40px 96px}
+  header{border-bottom:1px solid var(--ink);padding-bottom:22px;margin-bottom:26px}
+  .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--signal);font-weight:700}
+  h1{font-size:clamp(34px,5vw,64px);line-height:.94;letter-spacing:-.025em;margin:12px 0 0;font-weight:800}
+  h1 em{font-style:normal;color:var(--signal)}
+  .lede{max-width:60ch;font-size:15.5px;line-height:1.55;color:var(--ink2);margin:18px 0 0}
+  .lede b{color:var(--ink)}
+
+  /* ---- explicación de la herramienta ---- */
+  .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--grey2);
+    border:1px solid var(--grey2);margin:34px 0 8px}
+  .how div{background:var(--paper);padding:18px 20px}
+  .how h3{margin:0 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .how p{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+
+  /* ---- controles ---- */
+  .bar{position:sticky;top:0;z-index:20;background:var(--paper);padding:14px 0 12px;
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--grey2)}
+  .chip{border:1px solid var(--ink);background:transparent;color:var(--ink);
+    font:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;padding:7px 12px;cursor:pointer;
+    display:inline-flex;gap:7px;align-items:center;transition:background .12s,color .12s}
+  .chip .n{font-size:10.5px;color:var(--grey)}
+  .chip:hover{background:#fff}
+  .chip.on{background:var(--ink);color:#fff}
+  .chip.on .n{color:#c9c9c4}
+  .chip.dop[data-on="1"]{background:var(--signal);border-color:var(--signal);color:#fff}
+  .chip.dop[data-on="1"] .n{color:#f0b5b0}
+  .sep{flex:1}
+  .count{font-size:12px;color:var(--grey);letter-spacing:.04em}
+
+  /* ---- galería ---- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;margin-top:26px}
+  .card{background:var(--card);border:1px solid var(--grey2);display:flex;flex-direction:column;
+    transition:transform .16s ease,box-shadow .16s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.13)}
+  .card.pick{border:2px solid var(--signal)}
+  .shot{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;cursor:zoom-in}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .num{position:absolute;left:0;top:0;background:var(--ink);color:#fff;font-size:10.5px;
+    font-weight:700;letter-spacing:.06em;padding:3px 7px}
+  .dur{position:absolute;right:6px;bottom:6px;background:rgba(17,17,17,.82);color:#fff;font-size:10px;
+    padding:2px 6px;letter-spacing:.04em}
+  .body{padding:13px 15px 15px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .name{font-size:16.5px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+  .cat{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--grey)}
+  .desc{font-size:12.8px;line-height:1.45;color:var(--ink2);margin:0}
+  .foot{margin-top:auto;padding-top:9px;border-top:1px solid #EDECE8;display:flex;gap:8px;
+    align-items:center;flex-wrap:wrap}
+  .tag{font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;padding:3px 6px}
+  .si{background:#E4EDE2;color:#2C5A28}
+  .adapt{background:#F6E9C9;color:#6B5312}
+  .no{background:#EDEDEA;color:#7A7A75}
+  .dots{display:flex;gap:2px;margin-left:auto}
+  .dots i{width:6px;height:6px;background:var(--grey2);display:block;border-radius:50%}
+  .dots i.f{background:var(--signal)}
+
+  /* ---- lightbox ---- */
+  .lb{position:fixed;inset:0;background:rgba(12,12,12,.94);display:none;z-index:60;
+    padding:4vh 4vw;align-items:center;justify-content:center;cursor:zoom-out}
+  .lb.on{display:flex}
+  .lb figure{margin:0;max-width:min(1200px,92vw)}
+  .lb img{width:100%;display:block;border:1px solid #333}
+  .lb figcaption{color:#EDECE8;font-size:13px;margin-top:12px;line-height:1.5;display:flex;gap:10px;align-items:baseline}
+  .lb figcaption b{font-size:16px;color:#fff}
+
+  /* ---- recomendación ---- */
+  .road{margin-top:64px;border-top:1px solid var(--ink);padding-top:26px}
+  .road h2{font-size:clamp(24px,3.4vw,40px);line-height:1;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+  .road p.sub{color:var(--ink2);font-size:14px;max-width:70ch;line-height:1.55;margin:0 0 24px}
+  .mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .mix article{background:#fff;border:1px solid var(--grey2);padding:16px 17px 18px}
+  .mix .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal);font-weight:700}
+  .mix h3{margin:7px 0 8px;font-size:19px;letter-spacing:-.01em;line-height:1.15}
+  .mix ul{margin:0;padding-left:16px;font-size:12.8px;line-height:1.6;color:var(--ink2)}
+  .mix li b{color:var(--ink)}
+  .note{margin-top:26px;font-size:12px;color:var(--grey);line-height:1.6}
+  @media(max-width:620px){
+    .wrap{padding:32px 18px 64px}
+    .grid{grid-template-columns:1fr;gap:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">CEUTA · la herramienta</div>
+    <h1>Los <em>99</em> estilos que<br>hay dentro del método</h1>
+    <p class="lede">
+      El corto que has visto usa <b>uno</b>: <b>swiss-motion</b>, la gráfica suiza en movimiento.
+      La herramienta trae <b>99 más</b>, cada uno con su propia gramática: cómo se dibuja, cómo se mueve,
+      qué color puede usar y qué está prohibido. Ninguno es un filtro: son sistemas completos.
+      Aquí están los 99 con un fotograma real de su película de demostración.
+    </p>
+  </header>
+
+  <section class="how">
+    <div><h3>Qué es un estilo</h3><p>Un documento con reglas: retícula, tipografía, paleta, curvas de movimiento y lista de lo que no se puede hacer. La película se escribe en código contra esas reglas.</p></div>
+    <div><h3>Qué es el demo</h3><p>Cada estilo incluye un corto de 30–60 s que demuestra el sistema. Los fotogramas de abajo son de esos demos, no ideas mías.</p></div>
+    <div><h3>Cómo lo leo yo</h3><p><span class="tag si">código</span> se puede dibujar entero con Pillow, aquí. <span class="tag adapt">adaptar</span> pide material real que no tenemos. <span class="tag no">no</span> exige 3D, foto o metraje: fuera.</p></div>
+    <div><h3>Dopamina</h3><p>Cuánto golpea por minuto: contraste, cortes, escala y sonido. Los puntos rojos son mi estimación, no un dato de la herramienta.</p></div>
+  </section>
+
+  <div class="bar" id="bar">
+    <button class="chip on" data-cat="*">Todos <span class="n">99</span></button>
+    <button class="chip dop" data-dop="1">Solo dopamina <span class="n">57</span></button>
+    <button class="chip" data-code="si">Código puro <span class="n">74</span></button>
+    <button class="chip" data-code="adapt">Adaptar <span class="n">5</span></button>
+    <span class="sep"></span>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="road">
+    <h2>Y ahora, la chicha</h2>
+    <p class="sub">El corto actual es limpio, pero es un solo registro durante dos minutos y medio: papel, tinta y un rojo. Estos son los tres caminos que sí suben la dopamina sin romper las reglas del proyecto —ni fotos, ni 3D, ni personas identificables—.</p>
+    <div class="mix">
+      <article>
+        <div class="k">Camino A · el más directo</div>
+        <h3>Dosier de trama + Montaje constructivista</h3>
+        <ul>
+          <li><b>#29 halftone-dossier</b>: papel crema con trama, titulares enormes y <b>sellos que golpean</b> en cada dato.</li>
+          <li><b>#06 kino-montage</b>: bandas diagonales, números que cuentan y dos imágenes que chocan.</li>
+          <li>Mismo contenido, mismo guion, mismo rojo: solo cambia la violencia del corte.</li>
+        </ul>
+      </article>
+      <article>
+        <div class="k">Camino B · el más raro</div>
+        <h3>Informe por instrumento</h3>
+        <ul>
+          <li><b>#92 dark-documentary</b>: negro hasta que un barrido de radar toca el mapa y deja ecos.</li>
+          <li><b>#88 security-xray</b>: cada material tiene color; el contorno sale del grosor.</li>
+          <li><b>#86 satellite-briefing</b> o <b>#97 transit-map</b> para la geografía: líneas de medición y esquema de metro.</li>
+          <li>La valla y el Estrecho como prueba pericial, no como mapa escolar.</li>
+        </ul>
+      </article>
+      <article>
+        <div class="k">Camino C · el más adictivo</div>
+        <h3>Concurso de ritmo</h3>
+        <ul>
+          <li><b>#61 game-show</b>: cada dato es una ronda con tempo fijo y veredicto («FALSO», «NO PROBADO») al ganar.</li>
+          <li><b>#60 microgame</b>: ráfagas de cinco segundos para redes.</li>
+          <li><b>#42 text-flash-cuts</b>: cartelas a pantalla completa de dos o nueve fotogramas.</li>
+          <li>Riesgo alto: la solemnidad del tema aguanta justo hasta ahí.</li>
+        </ul>
+      </article>
+      <article>
+        <div class="k">Camino D · el más honesto</div>
+        <h3>Investigación visual</h3>
+        <ul>
+          <li><b>#05 visual-investigation</b>: reloj único dentro del cuadro, congelados que se amplían y lo probado separado de lo que no.</li>
+          <li><b>#89 archive-lighttable</b> sin objetos reales: la lupa y la mesa de luz, dibujadas.</li>
+          <li>Convierte «no probado» en el espectáculo, en vez de en una nota al pie.</li>
+        </ul>
+      </article>
+    </div>
+    <p class="note">Los fotogramas son de los demos incluidos en la herramienta (documentación CC BY-NC 4.0, demos CC BY 4.0): aquí solo se usan como referencia de lectura. El corto entregado no lleva ningún fotograma ajeno.</p>
+  </section>
+</div>
+
+<div class="lb" id="lb"><figure><img id="lbimg" alt=""><figcaption id="lbcap"></figcaption></figure></div>
+
+<script>
+const DATA = [{"slug":"caption-news","es":"Noticias con rótulo","cat":"Edit & Documentary","cat_es":"Corte y documental","num":1,"film":"The Bee Ledger","desc":"Noticia social que se lee sin sonido: rótulos enormes que entran a golpes sobre el material y una palabra clave sobre bloque amarillo. Cortes secos a ritmo de música.","code":"adapt","dop":4,"dur":59.5},{"slug":"newsreel","es":"Noticiario de 1928","cat":"Edit & Documentary","cat_es":"Corte y documental","num":2,"film":"Knock-Knee Alert","desc":"Noticiario sonoro de los años veinte: ident de globo y fanfarria, periódico que gira hacia la cámara, locutor atropellado y cartelas de lugar y fecha.","code":"no","dop":3,"dur":54.6},{"slug":"countdown","es":"Cuenta atrás a pantalla partida","cat":"Edit & Documentary","cat_es":"Corte y documental","num":3,"film":"Counting Itself Down","desc":"Cronometraje en tiempo real: el reloj marca cada segundo y la pantalla se parte en ventanas con lo que ocurre en cada franja. La tensión es el formato.","code":"adapt","dop":5,"dur":59.5},{"slug":"city-symphony","es":"Sinfonía de ciudad","cat":"Edit & Documentary","cat_es":"Corte y documental","num":4,"film":"One Day in New York","desc":"Película de ciudad montada como música minimalista: el tráfico se vuelve río de luz y los cortes se aceleran con la partitura.","code":"no","dop":3,"dur":52.0},{"slug":"visual-investigation","es":"Investigación visual","cat":"Edit & Documentary","cat_es":"Corte y documental","num":5,"film":"The Hindenburg: Four Minutes, 32 Seconds","desc":"Mesa de investigación fría: pruebas, documentos, mapas y relojes que se cruzan en un mismo instante. Lo probado y lo que no, separados en la mesa.","code":"adapt","dop":5,"dur":60.0},{"slug":"kino-montage","es":"Montaje constructivista","cat":"Edit & Documentary","cat_es":"Corte y documental","num":6,"film":"410 Days","desc":"Cartel en tinta y papel con un solo rojo, bandas diagonales, fotos recortadas que se apilan y cortes a 120 BPM. Dos imágenes chocan y hacen una idea.","code":"no","dop":5,"dur":60.0},{"slug":"telestrator","es":"Pizarra de televisión","cat":"Edit & Documentary","cat_es":"Corte y documental","num":7,"film":"Freeze Frame","desc":"Análisis deportivo: congelas la imagen, la rebobinas y dibujas encima —círculos, flechas, la zona que nadie cubrió— y vuelves a reproducir.","code":"adapt","dop":3,"dur":54.4},{"slug":"news-package","es":"Paquete de informativo","cat":"Edit & Documentary","cat_es":"Corte y documental","num":8,"film":"The Week in AI","desc":"Informativo de televisión: sintonía, sumario, rótulos que nunca se van del tercio inferior y gráficos de cadena con su careta.","code":"adapt","dop":4,"dur":53.5},{"slug":"crayon-book","es":"Álbum de cera","cat":"Painting & Illustration","cat_es":"Pintura e ilustración","num":9,"film":"The Moon Can't Sleep","desc":"Página de libro infantil dibujada en vivo con cera sobre papel con grano y una aguada que revela lo que la cera escondía.","code":"si","dop":3,"dur":52.0},{"slug":"watercolor","es":"Acuarela","cat":"Painting & Illustration","cat_es":"Pintura e ilustración","num":10,"film":"Follow the Rain","desc":"Diario pintado a mano: pinceladas translúcidas, reservas en seco y notas manuscritas al lado. Nada dibujado con línea vectorial.","code":"si","dop":2,"dur":113.6},{"slug":"impasto","es":"Óleo a la espátula","cat":"Painting & Illustration","cat_es":"Pintura e ilustración","num":11,"film":"The Colour of Rain","desc":"Óleo espeso a la espátula: planos de color de borde duro, raspados por la luz para que se vea cada cresta de pintura.","code":"si","dop":2,"dur":39.7},{"slug":"urban-sketch","es":"Cuaderno de calle","cat":"Painting & Illustration","cat_es":"Pintura e ilustración","num":12,"film":"Where the Wind Went","desc":"Página de cuaderno dibujada del natural: línea sepia que tiembla y se pasa, acuarela que cae un poco fuera de la línea.","code":"si","dop":3,"dur":33.4},{"slug":"colored-pencil","es":"Lápiz de color","cat":"Painting & Illustration","cat_es":"Pintura e ilustración","num":13,"film":"The Other Half","desc":"Corte geológico redibujado fotograma a fotograma a lápiz de color sobre papel con diente, con etiquetas escritas a mano.","code":"si","dop":3,"dur":50.8},{"slug":"one-line","es":"Un solo trazo","cat":"Sketch & Board","cat_es":"Apunte y pizarra","num":14,"film":"The Line That Never Lifted","desc":"Una única línea de tinta que nunca levanta del papel: todo es ese trazo dibujándose y las escenas no cortan, se transforman.","code":"si","dop":4,"dur":47.5},{"slug":"whiteboard","es":"Pizarra blanca","cat":"Sketch & Board","cat_es":"Apunte y pizarra","num":15,"film":"Einstein in Your Pocket","desc":"Explicación dibujada en vivo sobre una pizarra viva: la letra se traza trazo a trazo y una cámara viaja por la superficie.","code":"si","dop":3,"dur":111.0},{"slug":"chalkboard","es":"Encerado","cat":"Sketch & Board","cat_es":"Apunte y pizarra","num":16,"film":"The Story of Chinese Characters","desc":"Pizarra de clase donde la tiza escribe sola, en orden de trazo, y borra lo que hay que olvidar.","code":"si","dop":3,"dur":49.3},{"slug":"sketchnote","es":"Apuntes visuales","cat":"Sketch & Board","cat_es":"Apunte y pizarra","num":17,"film":"How Bees Make Honey","desc":"Una página de notas dibujada mientras miras: rotulador negro, marcador gris para el volumen y uno amarillo para lo único que importa.","code":"si","dop":3,"dur":51.0},{"slug":"stick-explainer","es":"Monigotes","cat":"Sketch & Board","cat_es":"Apunte y pizarra","num":18,"film":"Six Hands Away","desc":"Monigotes sobre papel cálido con un color de acento y una lógica que se ve: la gente se alinea, reacciona y se da la mano.","code":"si","dop":2,"dur":52.0},{"slug":"ipad-sketch","es":"Boceto en tableta","cat":"Sketch & Board","cat_es":"Apunte y pizarra","num":19,"film":"From Cherry to Cup","desc":"Tableta como lienzo: primero la línea de lápiz, después bloques de color desplazados que no llegan a rellenar del todo.","code":"si","dop":2,"dur":51.0},{"slug":"marker-paper","es":"Rotulador sobre papel","cat":"Sketch & Board","cat_es":"Apunte y pizarra","num":20,"film":"How Far Can You See?","desc":"Problema resuelto a rotulador en papel: trazo grueso, subrayados, tachones y la cuenta a mano al margen.","code":"si","dop":3,"dur":52.0},{"slug":"ink-wash","es":"Tinta aguada","cat":"Traditional Crafts","cat_es":"Oficios tradicionales","num":21,"film":"The Swordsman and the River","desc":"Pintura xieyi sobre papel de arroz: el papel en blanco es espacio y un solo trazo es montaña, ola o gesto.","code":"si","dop":2,"dur":48.0},{"slug":"shadow-puppet","es":"Teatro de sombras","cat":"Traditional Crafts","cat_es":"Oficios tradicionales","num":22,"film":"Hou Yi Shoots the Suns","desc":"Teatro chino de sombras: marionetas de piel teñida, recortadas como encaje, contra una pantalla de algodón iluminada por detrás.","code":"si","dop":3,"dur":54.4},{"slug":"ukiyoe","es":"Ukiyo-e","cat":"Traditional Crafts","cat_es":"Oficios tradicionales","num":23,"film":"Toward the Mountain","desc":"Grabado japonés en movimiento: planos de color, línea tallada, cielos en degradado y una cámara que recorre la estampa como un rollo.","code":"si","dop":3,"dur":44.0},{"slug":"papercut-red","es":"Papel recortado rojo","cat":"Traditional Crafts","cat_es":"Oficios tradicionales","num":24,"film":"Nian Comes to Town","desc":"Recortes rojos articulados sobre papel: el corte es el dibujo y los agujeros son por donde entra la luz.","code":"si","dop":3,"dur":49.0},{"slug":"paper-lantern","es":"Caja de luz de papel","cat":"Traditional Crafts","cat_es":"Oficios tradicionales","num":25,"film":"The Last Night Train","desc":"Caja de sombras de seis a nueve láminas de cartón recortado apiladas, con una luz cálida atravesando ventanas y lunas.","code":"si","dop":4,"dur":51.0},{"slug":"stained-glass","es":"Vidriera","cat":"Traditional Crafts","cat_es":"Oficios tradicionales","num":26,"film":"The Dragon of the East Window","desc":"Vidriera medieval vista desde dentro: la luz es el reloj, la cámara y la historia. Solo está vivo donde el sol lo toca.","code":"si","dop":4,"dur":56.5},{"slug":"gilded-illumination","es":"Miniatura dorada","cat":"Traditional Crafts","cat_es":"Oficios tradicionales","num":27,"film":"Borrowed Light","desc":"Miniatura iluminada: pigmentos planos, perfil de tinta, luces de albayalde y pan de oro que se enciende con el movimiento.","code":"si","dop":3,"dur":46.8},{"slug":"risograph","es":"Risografía","cat":"Print & Printmaking","cat_es":"Impresión y grabado","num":28,"film":"Sunday Ride","desc":"Animación impresa fotograma a fotograma en duplicadora: dos o tres tintas translúcidas superpuestas, trama y planchas que no coinciden.","code":"si","dop":4,"dur":40.0},{"slug":"halftone-dossier","es":"Dosier de trama","cat":"Print & Printmaking","cat_es":"Impresión y grabado","num":29,"film":"Case File: Chubby","desc":"Archivo de caso impreso: papel crema, tramas superpuestas, titulares enormes con sombra mal registrada y sellos de goma que golpean.","code":"si","dop":5,"dur":30.0},{"slug":"woodcut","es":"Xilografía","cat":"Print & Printmaking","cat_es":"Impresión y grabado","num":30,"film":"The Bell Founder","desc":"Grabado en relieve que se talla solo: cada fotograma es un taco negro y la luz existe únicamente donde la gubia ha quitado madera.","code":"si","dop":4,"dur":58.5},{"slug":"engraving","es":"Grabado a buril","cat":"Print & Printmaking","cat_es":"Impresión y grabado","num":31,"film":"The Honeybee, Plate VII","desc":"Plancha de cobre que se graba a sí misma: el buril abre líneas, se saca la prueba y la figura crece en rayado y contrarayado.","code":"si","dop":3,"dur":40.0},{"slug":"silkscreen-poster","es":"Serigrafía de viaje","cat":"Print & Printmaking","cat_es":"Impresión y grabado","num":32,"film":"The Long Way Home","desc":"Cartel serigráfico de cuatro a seis tintas planas, bandas de color escalonadas y huecos de papel donde falla el registro.","code":"si","dop":4,"dur":50.0},{"slug":"printed-long-take","es":"Plano secuencia en scratchboard","cat":"Print & Printmaking","cat_es":"Impresión y grabado","num":33,"film":"Thirty-Three Cranes","desc":"Un mundo entero dibujado como scratchboard —tinta y papel con un rojo— cruzado por un único movimiento de cámara sin corte.","code":"si","dop":4,"dur":60.0},{"slug":"pop-art","es":"Pop art","cat":"Print & Printmaking","cat_es":"Impresión y grabado","num":34,"film":"The Same Banana","desc":"Serigrafía de los sesenta: trama Ben-Day pegada al papel, línea negra gruesa, rojo, amarillo y azul que no registran.","code":"si","dop":4,"dur":52.0},{"slug":"vintage-collage","es":"Collage antiguo","cat":"Print & Printmaking","cat_es":"Impresión y grabado","num":35,"film":"The Inverted Jenny","desc":"Collage de revista sobre mesa de papel: grabados, sellos y recortes con margen blanco que se mueven como animación de recortables.","code":"si","dop":4,"dur":52.0},{"slug":"swiss-motion","es":"Gráfica suiza en movimiento","cat":"Graphic & Type","cat_es":"Gráfica y tipografía","num":36,"film":"Five Rules for a Poster","desc":"Estilo tipográfico internacional: retícula modular, una tipografía, un color señal y un movimiento exacto como una prensa.","code":"si","dop":3,"dur":44.0},{"slug":"spy-titles","es":"Cabecera de espía","cat":"Graphic & Type","cat_es":"Gráfica y tipografía","num":37,"film":"The Velvet Cipher","desc":"Cabecera de cuatro tintas recortadas en papel: siluetas que cruzan decorados hechos con los propios títulos y un golpe de metal por corte.","code":"si","dop":5,"dur":44.1},{"slug":"art-deco","es":"Art déco","cat":"Graphic & Type","cat_es":"Gráfica y tipografía","num":38,"film":"Midnight at the Starlight Hotel","desc":"Laca negra, línea de oro grabada y geometría aerografiada: cartel de los años treinta que se mueve por un eje central.","code":"si","dop":4,"dur":58.4},{"slug":"pictogram-motion","es":"Pictogramas en movimiento","cat":"Graphic & Type","cat_es":"Gráfica y tipografía","num":39,"film":"Left Behind","desc":"Película hecha solo con pictogramas geométricos y una gráfica modular de círculos y semicírculos, todo clavado al ritmo.","code":"si","dop":4,"dur":50.0},{"slug":"bauhaus-shapes","es":"Formas Bauhaus","cat":"Graphic & Type","cat_es":"Gráfica y tipografía","num":40,"film":"COMPOUND","desc":"Explicación solo con círculos, cuadrados, triángulos y arcos: cada forma es una cantidad a escala y las formas son los personajes.","code":"si","dop":4,"dur":52.0},{"slug":"flat-space-explainer","es":"Zoom de escala","cat":"Graphic & Type","cat_es":"Gráfica y tipografía","num":41,"film":"The Long Way Down","desc":"Formas planas sobre azul noche con un solo paso de sombra, dibujadas a escala real dentro de cada plano, guiadas por un personaje.","code":"si","dop":3,"dur":52.0},{"slug":"text-flash-cuts","es":"Cartelas que cortan","cat":"Graphic & Type","cat_es":"Gráfica y tipografía","num":42,"film":"Behind You","desc":"Vanguardia de los dos mil: cartelas de texto a pantalla completa que entran dos o nueve fotogramas, arquitectura simbólica y rojo, negro y blanco.","code":"si","dop":5,"dur":46.2},{"slug":"silhouette-rhythm","es":"Siluetas al ritmo","cat":"Graphic & Type","cat_es":"Gráfica y tipografía","num":43,"film":"Half a Beat","desc":"Siluetas negras contra un cielo saturado que cambian de pose en cada tiempo; en el golpe clave todo se congela y solo el cielo sigue.","code":"si","dop":4,"dur":49.0},{"slug":"blueprint","es":"Cianotipo","cat":"Line Diagrams","cat_es":"Diagramas de línea","num":44,"film":"Patent Pending: The Cloud Catcher","desc":"Dibujo técnico que despierta sobre papel de cianotipo: línea blanca sobre azul de Prusia, dibujada en orden de taller.","code":"si","dop":4,"dur":46.7},{"slug":"iso-infographic","es":"Infografía isométrica","cat":"Line Diagrams","cat_es":"Diagramas de línea","num":45,"film":"From Bean to Cup","desc":"Diagrama de sistema en diorama isométrico de tres tonos, con etiquetas finas y números dibujados, no escritos.","code":"si","dop":4,"dur":58.8},{"slug":"teardown","es":"Despiece","cat":"Line Diagrams","cat_es":"Diagramas de línea","num":46,"film":"21 Keys, Opened","desc":"Producto real abierto en capas que se separan en un eje, con la cámara viajando entre ellas y cada pieza etiquetada.","code":"no","dop":3,"dur":38.8},{"slug":"hardcore-info","es":"Corte técnico a línea","cat":"Line Diagrams","cat_es":"Diagramas de línea","num":47,"film":"Where Is Your Phone's Antenna?","desc":"Objeto a tamaño real trazado en vivo como dibujo técnico: gira, se abre, se corta y entran líneas de cota y rayado de sección.","code":"no","dop":3,"dur":52.0},{"slug":"precise-mechanism","es":"Mecanismo codificado","cat":"Line Diagrams","cat_es":"Diagramas de línea","num":48,"film":"Three Systems Keep the Time","desc":"Mecanismo real en tres dimensiones coloreado como lámina de anatomía: un color plano por subsistema y el que se explica en acento.","code":"no","dop":3,"dur":52.0},{"slug":"instruction-manual","es":"Manual de instrucciones","cat":"Line Diagrams","cat_es":"Diagramas de línea","num":49,"film":"Step Ten","desc":"Película como manual de montaje: una hoja, línea negra en isométrico, piezas en blanco y los signos del propio manual.","code":"si","dop":3,"dur":50.6},{"slug":"pen-plotter","es":"Plotter de pluma","cat":"Line Diagrams","cat_es":"Diagramas de línea","num":50,"film":"8848.86","desc":"Un plotter dibuja el tema trazo a trazo sobre la mesa: plumas reales, tinta real y el traqueteo de la máquina.","code":"si","dop":3,"dur":49.9},{"slug":"assembly-line-diagram","es":"Cadena de montaje","cat":"Line Diagrams","cat_es":"Diagramas de línea","num":51,"film":"The Disassembly Line","desc":"Proceso explicado como fábrica abierta en alzado: un cuerpo o una ciudad cortados en pisos, cada sala una estación numerada.","code":"si","dop":3,"dur":54.9},{"slug":"rubber-hose","es":"Dibujo goma de 1930","cat":"Cartoons","cat_es":"Dibujos animados","num":52,"film":"Coffee Cup Chase","desc":"Dibujos animados en blanco y negro entintados a mano donde todo está vivo y se balancea al ritmo de una banda de jazz.","code":"si","dop":4,"dur":50.0},{"slug":"cel-anime-80s","es":"Anime de celuloide","cat":"Cartoons","cat_es":"Dibujos animados","num":53,"film":"City Lights, 1987","desc":"Cel pintado a mano con fondos aerografiados, neón a contraluz y una cinta de vídeo de los ochenta en un televisor de tubo.","code":"si","dop":4,"dur":59.0},{"slug":"scifi-toon","es":"Sitcom de ciencia ficción","cat":"Cartoons","cat_es":"Dibujos animados","num":54,"film":"Coffee Run","desc":"Animación adulta de ciencia ficción: contorno que hierve, color plano, un dúo cuyas reacciones no se corresponden y un portal brillante.","code":"si","dop":4,"dur":57.5},{"slug":"midcentury-toon","es":"Dibujo de mediados de siglo","cat":"Cartoons","cat_es":"Dibujos animados","num":55,"film":"Meet Pip","desc":"Dibujo publicitario de los cincuenta: formas redondeadas, paleta limitada y una línea que se dibuja sola para explicar un paso.","code":"si","dop":4,"dur":40.0},{"slug":"comic-history","es":"Cómic de historia","cat":"Cartoons","cat_es":"Dibujos animados","num":56,"film":"One Piece of Paper","desc":"Los países son marionetas de papel unidas con encuadernadores sobre un mapa impreso; quien conquista recorta un trozo y lo pega.","code":"si","dop":5,"dur":51.0},{"slug":"manga-panels","es":"Páginas de manga","cat":"Cartoons","cat_es":"Dibujos animados","num":57,"film":"KOMA ONE: Thirty Frames a Second","desc":"Viñetas de manga que se encadenan a toda velocidad: líneas de movimiento, onomatopeyas y golpes de página.","code":"si","dop":5,"dur":48.0},{"slug":"pixel-rpg","es":"RPG de píxeles","cat":"Games","cat_es":"Videojuegos","num":58,"film":"The Last Save Point","desc":"Parece, suena y se comporta como un RPG de consola de los noventa: 320×180, paleta fija y cajas de texto que teclean.","code":"si","dop":5,"dur":54.5},{"slug":"hd-2d","es":"Píxel 2,5D","cat":"Games","cat_es":"Videojuegos","num":59,"film":"The Lampbearer","desc":"Sprites de píxel como recortables dentro de un diorama iluminado y con niebla, vistos en tres cuartos con lente de miniatura.","code":"no","dop":3,"dur":76.5},{"slug":"microgame","es":"Microjuego","cat":"Games","cat_es":"Videojuegos","num":60,"film":"Five-Second Astronaut","desc":"Ráfaga de microjuegos de cinco segundos: regla estúpida, una sola entrada y un veredicto. La dopamina es el formato.","code":"si","dop":5,"dur":59.8},{"slug":"game-show","es":"Concurso de ritmo","cat":"Games","cat_es":"Videojuegos","num":61,"film":"Rhythm of AI, 1997 → 2026","desc":"Programa de variedades en vector plano: mascotas de contorno grueso sobre rayos de color, y todo cae en una rejilla de tempo fija.","code":"si","dop":5,"dur":148.8},{"slug":"ascii-crt","es":"Terminal CRT en ASCII","cat":"Film & Tape","cat_es":"Película y cinta","num":62,"film":"Tranquility.log","desc":"Todo es un carácter real sobre una rejilla monoespaciada, iluminado por el fósforo de un monitor antiguo.","code":"si","dop":4,"dur":59.8},{"slug":"silent-film","es":"Cine mudo","cat":"Film & Tape","cat_es":"Película y cinta","num":63,"film":"The Runaway Loaf","desc":"Película muda proyectada en un cine: grabado a línea y aguada de plata, formato 4:3 que parpadea, intertítulos en vez de voz.","code":"si","dop":4,"dur":54.2},{"slug":"backrooms","es":"Cinta liminal","cat":"Film & Tape","cat_es":"Película y cinta","num":64,"film":"Night Shift Orientation","desc":"Cintas recuperadas de pasillos vacíos de luz fluorescente: reglas en lugar de monstruos.","code":"si","dop":4,"dur":59.7},{"slug":"scratch-film","es":"Película rayada","cat":"Film & Tape","cat_es":"Película y cinta","num":65,"film":"The Night Climb","desc":"Animación directa: cada imagen parece rayada con aguja sobre emulsión negra y teñida con tintes transparentes.","code":"si","dop":4,"dur":52.0},{"slug":"double-exposure","es":"Doble exposición","cat":"Film & Tape","cat_es":"Película y cinta","num":66,"film":"Mountains and Seas","desc":"Una silueta es una ventana: dentro de la silueta vive otra imagen y fuera está el mundo donde el animal está ahora.","code":"si","dop":3,"dur":50.5},{"slug":"dark-keynote","es":"Keynote oscuro","cat":"Screens & Interfaces","cat_es":"Pantallas e interfaces","num":67,"film":"Room to Think","desc":"Lanzamiento de software: casi negro, retícula de pelo, luz suave, un acento de marca y una interfaz que encaja al píxel.","code":"si","dop":3,"dur":42.0},{"slug":"living-screencast","es":"Mascota en pantalla","cat":"Screens & Interfaces","cat_es":"Pantallas e interfaces","num":68,"film":"Clawd Moves In","desc":"Tutorial con mascota: la aplicación es el decorado, el cursor es un personaje y cada clic tiene su sonido.","code":"si","dop":3,"dur":59.4},{"slug":"hologram-hud","es":"HUD de holograma","cat":"Screens & Interfaces","cat_es":"Pantallas e interfaces","num":69,"film":"Volt · Spec Scan","desc":"El objeto escaneado a malla: cajas de objetivo que se fijan, vistas explosionadas y números que ruedan hasta su valor real.","code":"si","dop":5,"dur":39.0},{"slug":"desktop-flythrough","es":"Vuelo por el escritorio","cat":"Screens & Interfaces","cat_es":"Pantallas e interfaces","num":70,"film":"Before the Ding","desc":"Pantallas y herramientas como tarjetas de papel sobre una mesa al sol, con personajes de píxel saltando de tarjeta en tarjeta.","code":"no","dop":3,"dur":60.0},{"slug":"spreadsheet","es":"Hoja de cálculo","cat":"Screens & Interfaces","cat_es":"Pantallas e interfaces","num":71,"film":"The Hidden Column","desc":"Película dentro de una hoja de cálculo: las celdas son píxeles, el formato condicional pinta y la barra de fórmulas habla.","code":"si","dop":4,"dur":52.0},{"slug":"one-bit-dither","es":"Trama de un bit","cat":"Screens & Interfaces","cat_es":"Pantallas e interfaces","num":72,"film":"The Moon's Fax","desc":"Un mundo con dos tintas exactas: cada gris es una trama de puntos fija a la superficie y el contorno sale del salto de profundidad.","code":"si","dop":4,"dur":50.0},{"slug":"circuit-board","es":"Placa de circuito","cat":"Light & Lines","cat_es":"Luz y líneas","num":73,"film":"Seven Milliseconds","desc":"El tema dibujado como placa vista desde arriba: cobre, máscara verde, pistas como rutas y lo que fluye como señal.","code":"si","dop":4,"dur":60.0},{"slug":"firefly-pointillism","es":"Puntillismo de luciérnagas","cat":"Light & Lines","cat_es":"Luz y líneas","num":74,"film":"Shine Back","desc":"Miles de puntos de luz que respiran sobre negro forman personas, animales y palabras; nunca se crean ni se destruyen, se mudan.","code":"si","dop":4,"dur":50.6},{"slug":"flow-field","es":"Campo de flujo","cat":"Light & Lines","cat_es":"Luz y líneas","num":75,"film":"Typhoon Yagi over Qiongzhou","desc":"Un campo invisible —viento, corriente, tráfico— hecho visible como miles de líneas de tinta grabadas sobre papel cálido.","code":"si","dop":4,"dur":52.0},{"slug":"oscilloscope-math","es":"Osciloscopio","cat":"Light & Lines","cat_es":"Luz y líneas","num":76,"film":"The Gibbs Phenomenon","desc":"Matemáticas dibujadas por un haz de electrones sobre fósforo: línea verde fina, retícula punteada y lecturas monoespaciadas.","code":"si","dop":4,"dur":51.1},{"slug":"neon-tubes","es":"Tubos de neón","cat":"Light & Lines","cat_es":"Luz y líneas","num":77,"film":"Midnight Snack","desc":"Tubos de neón que se encienden tramo a tramo, con el zumbido del transformador y la noche de la ciudad detrás.","code":"si","dop":4,"dur":48.0},{"slug":"brick-toy","es":"Juguete de bloques","cat":"3D & Miniature","cat_es":"3D y miniatura","num":78,"film":"Rocket from Spare Parts","desc":"Stop-motion de bloques de plástico fotografiados como macro sobre una mesa real, pose a pose.","code":"no","dop":2,"dur":54.0},{"slug":"paper-popup","es":"Libro desplegable","cat":"3D & Miniature","cat_es":"3D y miniatura","num":79,"film":"Pip's Paper Adventure","desc":"Un libro pop-up sobre la mesa se convierte en escenario: actores de papel recortado con borde blanco y luz de lámpara.","code":"si","dop":4,"dur":133.0},{"slug":"tilt-shift","es":"Miniatura tilt-shift","cat":"3D & Miniature","cat_es":"3D y miniatura","num":80,"film":"Toy Town Rush Hour","desc":"Un lugar fotografiado desde arriba con lente inclinada y time-lapse hace que el mundo entero parezca una maqueta.","code":"no","dop":3,"dur":38.0},{"slug":"lowpoly-island","es":"Isla low-poly","cat":"3D & Miniature","cat_es":"3D y miniatura","num":81,"film":"The Island That Grew","desc":"Isla isométrica de polígonos planos que crece por capas: calma, color de videojuego y cámara orbitando.","code":"no","dop":2,"dur":53.0},{"slug":"glass-product","es":"Producto de cristal","cat":"3D & Miniature","cat_es":"3D y miniatura","num":82,"film":"Aura — Hear the Light","desc":"Estudio oscuro, barridos de luz de tira, dispersión y cáusticas: vistas explosionadas que se cierran en el golpe.","code":"no","dop":2,"dur":32.0},{"slug":"memphis-diorama","es":"Diorama Memphis","cat":"3D & Miniature","cat_es":"3D y miniatura","num":83,"film":"Four Seasons in Pomelo Town","desc":"Diorama de formas Memphis —cilindros, dameros, palmeras— con luz de estudio y cámara lenta.","code":"no","dop":2,"dur":45.0},{"slug":"isometric-picture-book","es":"Escena isométrica de gente","cat":"3D & Miniature","cat_es":"3D y miniatura","num":84,"film":"Seventy-Two Seats","desc":"Regla cotidiana explicada en una isometría real con color plano y gente sin cara vista de espaldas, en orden.","code":"si","dop":3,"dur":59.8},{"slug":"crayon-world","es":"Mundo de cera en 3D","cat":"3D & Miniature","cat_es":"3D y miniatura","num":85,"film":"The Butterfly","desc":"Mundo construido en tres dimensiones y redibujado en cera doce veces por segundo, mientras la cámara vuela en primera persona.","code":"no","dop":2,"dur":64.5},{"slug":"satellite-briefing","es":"Informe por satélite","cat":"Instruments & Evidence","cat_es":"Instrumentos y prueba","num":86,"film":"The Map Still Says Sea","desc":"Imágenes de satélite reales bajadas a gris de analista, con líneas finas de medición, retícula de fijación y un zoom continuo.","code":"no","dop":4,"dur":37.8},{"slug":"briefing-board","es":"Tablero de briefing","cat":"Instruments & Evidence","cat_es":"Instrumentos y prueba","num":87,"film":"The Ship Decides","desc":"Una pared de pizarra blanca filmada: fotos recortadas que caen con peso, etiquetas, imanes, regla y sellos clavados.","code":"no","dop":4,"dur":40.0},{"slug":"lidar-survey","es":"Estudio LiDAR","cat":"Instruments & Evidence","cat_es":"Instrumentos y prueba","num":88,"film":"The Fields Under the Forest","desc":"Nube de puntos que barre el terreno y deja ver lo que hay debajo: muros, surcos, cimientos. La prueba es la geometría.","code":"si","dop":4,"dur":40.0},{"slug":"microscope","es":"Al microscopio","cat":"Instruments & Evidence","cat_es":"Instrumentos y prueba","num":89,"film":"Measured Blue","desc":"Todo visto por el ocular: campo circular, iluminación que se ajusta, muestras que se tiñen y una escala que da la medida.","code":"si","dop":3,"dur":39.5},{"slug":"archive-lighttable","es":"Mesa de luz de archivo","cat":"Instruments & Evidence","cat_es":"Instrumentos y prueba","num":90,"film":"Two Seconds Short","desc":"Objetos de archivo reales sobre una mesa de luz fría; una lupa baja y dentro del cristal el objeto cobra vida: el negativo se vuelve positivo.","code":"no","dop":5,"dur":40.0},{"slug":"security-xray","es":"Rayos X de seguridad","cat":"Instruments & Evidence","cat_es":"Instrumentos y prueba","num":91,"film":"Night Shift at Lane 3","desc":"La película a través del escáner de equipaje: cada material tiene su color, el contorno viene del grosor y el operador solo son gestos.","code":"si","dop":5,"dur":51.9},{"slug":"dark-documentary","es":"Documental de radar","cat":"Instruments & Evidence","cat_es":"Instrumentos y prueba","num":92,"film":"Catching the Moon","desc":"El mundo es negro hasta que pasa un barrido: lo tocado se enciende y deja ecos —curvas de nivel, anillos— que se apagan.","code":"si","dop":4,"dur":52.0},{"slug":"thermal-camera","es":"Cámara térmica","cat":"Instruments & Evidence","cat_es":"Instrumentos y prueba","num":93,"film":"A Building on a Winter Night","desc":"Imagen radiométrica de baja resolución y algo ruidosa en paleta de hierro, con escala de color y medidores en pantalla.","code":"si","dop":4,"dur":49.0},{"slug":"dataviz","es":"Datos que cuentan","cat":"Data & Maps","cat_es":"Datos y mapas","num":94,"film":"A Hundred Summers","desc":"Gráfico que cuenta una historia: datos reales dibujados marca a marca con lápiz rojo y azul y notas manuscritas clavadas a las cifras.","code":"si","dop":5,"dur":50.0},{"slug":"white-model","es":"Maqueta blanca proyectada","cat":"Data & Maps","cat_es":"Datos y mapas","num":95,"film":"How a Flattened City Grew Back","desc":"Maqueta blanca sobre peana en sala oscura y un proyector que pinta datos encima, capa a capa, como luz.","code":"no","dop":3,"dur":40.0},{"slug":"data-physical","es":"Dato físico","cat":"Data & Maps","cat_es":"Datos y mapas","num":96,"film":"Two Spirals","desc":"Estadísticas construidas como objetos: cada unidad es una pieza contable apilada a escala y filmada como producto de estudio.","code":"no","dop":4,"dur":39.4},{"slug":"transit-map","es":"Plano de metro","cat":"Data & Maps","cat_es":"Datos y mapas","num":97,"film":"6 Kilometres","desc":"Esquema de metro impreso en un pliego: líneas a ocho direcciones, paradas blancas y el agua como banda azul plana.","code":"si","dop":5,"dur":47.0},{"slug":"map-explainer","es":"Mapa 3D explicado","cat":"Data & Maps","cat_es":"Datos y mapas","num":98,"film":"Strait of Hormuz","desc":"Mapa tridimensional del lugar real, con cámara que se inclina y capas de datos que se levantan del terreno.","code":"no","dop":4,"dur":52.0},{"slug":"pip-simulation","es":"Simulación de Pips","cat":"Data & Maps","cat_es":"Datos y mapas","num":99,"film":"Is Faster Better?","desc":"Una multitud de personajes corre una simulación real sobre un tablero de papel: las reglas son código y el resultado se calcula.","code":"si","dop":4,"dur":52.0}];
+
+const CAT_ES = {
+ "Edit & Documentary":"Corte y documental","Painting & Illustration":"Pintura e ilustración",
+ "Sketch & Board":"Apunte y pizarra","Traditional Crafts":"Oficios tradicionales",
+ "Print & Printmaking":"Impresión y grabado","Graphic & Type":"Gráfica y tipografía",
+ "Line Diagrams":"Diagramas de línea","Cartoons":"Dibujos animados","Games":"Videojuegos",
+ "Film & Tape":"Película y cinta","Screens & Interfaces":"Pantallas e interfaces",
+ "Light & Lines":"Luz y líneas","3D & Miniature":"3D y miniatura",
+ "Instruments & Evidence":"Instrumentos y prueba","Data & Maps":"Datos y mapas"
+};
+
+const CATS = ["*", ...new Set(DATA.map(d=>d.cat))];
+const ORDER = Object.keys(CAT_ES).filter(c=>CATS.includes(c));
+
+const bar = document.getElementById('bar');
+ORDER.forEach(c=>{
+  const n = DATA.filter(d=>d.cat===c).length;
+  const b = document.createElement('button');
+  b.className='chip'; b.dataset.cat=c;
+  b.innerHTML = `${CAT_ES[c]} <span class="n">${n}</span>`;
+  const anchor = bar.querySelector('.chip.dop');
+  bar.insertBefore(b, anchor);
+});
+bar.querySelectorAll('.chip[data-cat]').forEach(b=>b.addEventListener('click',()=>{
+  bar.querySelectorAll('.chip[data-cat]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); state.cat = b.dataset.cat; draw();
+}));
+
+const state = {cat:'*', dop:false, code:null};
+const grid = document.getElementById('grid');
+const countEl = document.getElementById('count');
+
+// botones de código
+bar.querySelectorAll('.chip[data-code]').forEach(b=>b.addEventListener('click',()=>{
+  const v = b.dataset.code;
+  state.code = (state.code===v) ? null : v;
+  bar.querySelectorAll('.chip[data-code]').forEach(x=>x.classList.toggle('on', x.dataset.code===state.code));
+  draw();
+}));
+const dopBtn = bar.querySelector('.chip[dop], .chip[data-dop]');
+dopBtn.addEventListener('click',()=>{
+  state.dop=!state.dop; dopBtn.dataset.on = state.dop?'1':'0'; draw();
+});
+
+function draw(){
+  const list = DATA.filter(d=>
+    (state.cat==='*' || d.cat===state.cat) &&
+    (!state.dop || d.dop>=4) &&
+    (!state.code || d.code===state.code)
+  );
+  countEl.textContent = `${list.length} de 99`;
+  grid.innerHTML = list.map(d=>{
+    const dots = Array.from({length:5},(_,i)=>`<i class="${i<d.dop?'f':''}"></i>`).join('');
+    const label = d.code==='si' ? 'código' : d.code==='adapt' ? 'adaptar' : 'no';
+    return `<article class="card${d.dop===5?' pick':''}">
+      <div class="shot" data-slug="${d.slug}">
+        <img loading="lazy" src="img/${d.slug}.jpg" alt="Fotograma del estilo ${d.es}">
+        <span class="num">${String(d.num).padStart(2,'0')}</span>
+        <span class="dur">${d.dur.toFixed(0)} s</span>
+      </div>
+      <div class="body">
+        <div>
+          <div class="name">${d.es}</div>
+          <div class="cat">${CAT_ES[d.cat]}</div>
+        </div>
+        <p class="desc">${d.desc}</p>
+        <div class="foot">
+          <span class="tag ${d.code}">${label}</span>
+          <span class="dots" title="Dopamina ${d.dop}/5">${dots}</span>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+grid.addEventListener('click', e=>{
+  const shot = e.target.closest('.shot');
+  if(!shot) return;
+  const d = DATA.find(x=>x.slug===shot.dataset.slug);
+  document.getElementById('lbimg').src = `img/${d.slug}.jpg`;
+  document.getElementById('lbcap').innerHTML =
+    `<b>${String(d.num).padStart(2,'0')} · ${d.es}</b> <span>demo: «${d.film}» · ${d.dur.toFixed(0)} s</span>`;
+  document.getElementById('lb').classList.add('on');
+});
+document.getElementById('lb').addEventListener('click', e=>{
+  document.getElementById('lb').classList.remove('on');
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') document.getElementById('lb').classList.remove('on');
+});
+
+draw();
+</script>
+</body>
+</html>
